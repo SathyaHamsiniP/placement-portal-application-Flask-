@@ -13,6 +13,7 @@ class Company(db.Model):
     email = db.Column(db.String(100), unique=True, nullable=False)
     approved = db.Column(db.Boolean, default=False)
     active = db.Column(db.Boolean, default=True)
+    password = db.Column(db.String(200), nullable = False)
 
     jobs = db.relationship('Job', backref='company', lazy=True)
 
@@ -23,6 +24,7 @@ class Student(db.Model):
     skills = db.Column(db.Text)
     resume = db.Column(db.String(200))
     active = db.Column(db.Boolean, default=True)
+    password = db.Column(db.String(200), nullable = False)
 
     applications = db.relationship('Application', backref='student', lazy=True)
 
