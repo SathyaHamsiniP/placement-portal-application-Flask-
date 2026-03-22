@@ -7,7 +7,10 @@
     <h2>Company Dashboard</h2>
     <p>{{ company_name }}</p>
     <p>{{ industry }}</p>
-    <a href="/company/job/new" class="btn btn-primary">Post New Job</a>
+    <div class="d-flex align-items-center">
+        <a href="{{ url_for('company.view_shortlisted') }}" class="btn btn-outline-info me-3">View Shortlisted</a>
+        <a href="/company/job/new" class="btn btn-primary">Post New Job</a>
+    </div>
 </div>
 
 <div class="row g-4 mb-5">
@@ -77,8 +80,11 @@
                         {% endif %}
                     </td>
                     <td class="text-end pe-4">
-                        <a href="/company/job/{{ job.id }}/applications" class="btn btn-sm btn-outline-primary">View
-                            Applications</a>
+                        <a href="{{ url_for('company.job_applications', id=job.id) }}" class="btn btn-sm btn-outline-primary me-2">Applications</a>
+                        <a href="{{ url_for('company.toggle_job_status', id=job.id) }}" 
+                           class="btn btn-sm {{ 'btn-outline-warning' if job.status == 'Active' else 'btn-outline-success' }}">
+                            {{ 'Close' if job.status == 'Active' else 'Re-open' }}
+                        </a>
                     </td>
                 </tr>
                 {% endfor %}

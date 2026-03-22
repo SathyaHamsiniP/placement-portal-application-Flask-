@@ -36,6 +36,8 @@ class Job(db.Model):
     description = db.Column(db.Text)
     salary = db.Column(db.String(20))
     location = db.Column(db.String(100))
+    required_skills = db.Column(db.Text)
+    experience_range = db.Column(db.String(100))
     status = db.Column(db.String(20), default="Active")
     approved = db.Column(db.Boolean, default=False)
 

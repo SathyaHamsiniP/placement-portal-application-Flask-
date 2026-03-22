@@ -55,7 +55,11 @@
                         {% if app.student.resume %}
                         <a href="{{ app.student.resume }}" target="_blank" class="btn btn-sm btn-outline-dark me-2">Resume</a>
                         {% endif %}
-                        <!-- Future: Add status update dropdown/actions -->
+                        <div class="btn-group">
+                            <a href="{{ url_for('company.update_application_status', id=app.id, new_status='Shortlisted') }}" class="btn btn-sm btn-outline-info">Shortlist</a>
+                            <a href="{{ url_for('company.update_application_status', id=app.id, new_status='Selected') }}" class="btn btn-sm btn-outline-success">Select</a>
+                            <a href="{{ url_for('company.update_application_status', id=app.id, new_status='Rejected') }}" class="btn btn-sm btn-outline-danger">Reject</a>
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}

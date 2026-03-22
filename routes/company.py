@@ -1,5 +1,5 @@
 from flask import Blueprint, request, redirect, url_for, render_template, session
-from models.models import *
+from models.models import db, Company, Job, Application
 
 company = Blueprint('company', __name__)
 
@@ -36,12 +36,39 @@ def new_job():
         description = request.form.get("description")
         salary = request.form.get("salary")
         location = request.form.get("location")
+        required_skills = request.form.get("required_skills")
+        experience_range = request.form.get("experience_range")
         company_id = session.get("company_id")
-        job = Job(title=title, description=description, salary=salary, location=location, company_id=company_id)
+        job = Job(title=title, description=description, salary=salary, location=location, 
+                  required_skills=required_skills, experience_range=experience_range, 
+                  company_id=company_id)
         db.session.add(job)
         db.session.commit()
         return redirect(url_for("company.company_dashboard"))
     return render_template("/company/new_job.html")
+
+@company.route('/company/job/<int:id>/toggle')
+def toggle_job_status(id):
+    check = company_only()
+    if check:
+        return check
+    job = Job.query.get(id)
+    if job and job.company_id == session.get("company_id"):
+        job.status = "Closed" if job.status == "Active" else "Active"
+        db.session.commit()
+    return redirect(url_for("company.company_dashboard"))
+
+@company.route('/company/application/<int:id>/status/<string:new_status>')
+def update_application_status(id, new_status):
+    check = company_only()
+    if check:
+        return check
+    app = Application.query.get(id)
+    if app and app.job.company_id == session.get("company_id"):
+        app.status = new_status
+        db.session.commit()
+        return redirect(url_for("company.job_applications", id=app.job_id))
+    return redirect(url_for("company.company_dashboard"))
 
 @company.route('/company/job/<int:id>/applications')
 def job_applications(id):
