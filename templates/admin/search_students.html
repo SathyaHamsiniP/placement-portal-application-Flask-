@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Search Students{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Search Students</h2>
+
+<form method="GET" action="/admin/search/student" class="mb-4">
+
+<div class="input-group">
+
+<input type="text"
+       name="q"
+       class="form-control"
+       placeholder="Search by name, ID, or contact">
+
+<button class="btn btn-primary">Search</button>
+
+</div>
+
+</form>
+
+
+{% if students %}
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-dark">
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Contact</th>
+<th>Status</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for s in students %}
+
+<tr>
+
+<td>{{ s.id }}</td>
+<td>{{ s.name }}</td>
+<td>{{ s.contact }}</td>
+
+<td>
+
+{% if s.active %}
+
+<span class="badge bg-success">Active</span>
+
+{% else %}
+
+<span class="badge bg-danger">Blocked</span>
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% else %}
+
+<div class="alert alert-warning">
+No students found.
+</div>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Company Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Company Dashboard</h2>
+    <p>{{ company_name }}</p>
+    <p>{{ industry }}</p>
+    <a href="/company/job/new" class="btn btn-primary">Post New Job</a>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="card h-100 border-top border-4 border-primary">
+            <div class="card-body">
+                <p class="text-muted mb-1 small fw-bold">JOBS POSTED</p>
+                <h3 class="mb-0">{{ stats.total_jobs }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 border-top border-4 border-success">
+            <div class="card-body">
+                <p class="text-muted mb-1 small fw-bold">TOTAL APPLICATIONS</p>
+                <h3 class="mb-0">{{ stats.total_applications }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 border-top border-4 border-primary">
+            <div class="card-body">
+                <p class="text-muted mb-1 small fw-bold">JOBS APPROVED</p>
+                <h3 class="mb-0">{{ stats.approved_jobs }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100 border-top border-4 border-primary">
+            <div class="card-body">
+                <p class="text-muted mb-1 small fw-bold">JOBS PENDING</p>
+                <h3 class="mb-0">{{ stats.pending_jobs }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Your Job Postings</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Title</th>
+                    <th>Status</th>
+                    <th>Approval</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td class="ps-4 fw-bold">{{ job.title }}</td>
+                    <td>
+                        <span
+                            class="badge {% if job.status == 'Active' %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">
+                            {{ job.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if job.approved %}
+                        <span class="text-success small fw-bold">Verified</span>
+                        {% else %}
+                        <span class="text-warning small fw-bold">Pending Approval</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <a href="/company/job/{{ job.id }}/applications" class="btn btn-sm btn-outline-primary">View
+                            Applications</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

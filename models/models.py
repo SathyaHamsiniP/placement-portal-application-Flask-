@@ -4,13 +4,14 @@ db = SQLAlchemy()
 
 class Admin(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(50), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
     password = db.Column(db.String(200), nullable=False)
 
 class Company(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100), unique=True, nullable=False)
+    industry = db.Column(db.String(100))
     approved = db.Column(db.Boolean, default=False)
     active = db.Column(db.Boolean, default=True)
     password = db.Column(db.String(200), nullable = False)
@@ -21,6 +22,7 @@ class Student(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100), unique=True, nullable=False)
+    contact = db.Column(db.String(15))
     skills = db.Column(db.Text)
     resume = db.Column(db.String(200))
     active = db.Column(db.Boolean, default=True)
@@ -32,6 +34,8 @@ class Job(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(100), nullable=False)
     description = db.Column(db.Text)
+    salary = db.Column(db.String(20))
+    location = db.Column(db.String(100))
     status = db.Column(db.String(20), default="Active")
     approved = db.Column(db.Boolean, default=False)
 

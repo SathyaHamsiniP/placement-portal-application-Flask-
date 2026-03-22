@@ -1,70 +1,100 @@
-from flask import Blueprint, request, redirect, url_for
+from flask import Blueprint, request, redirect, url_for, render_template, session
 from models.models import *
 
 auth = Blueprint('auth', __name__)
 
-@auth.route("/student/register", methods=["POST"])
+@auth.route("/")
+def index():
+    return render_template("index.html")
+
+@auth.route("/student/register", methods=["GET","POST"])
 def student_register():
-    name = request.form.get("name")
-    email = request.form.get("email")
-    password = request.form.get("password")
+    if request.method == 'POST':
+        name = request.form.get("name")
+        email = request.form.get("email")
+        password = request.form.get("password")
+        contact = request.form.get("contact")
 
-    existing = Student.query.filter_by(email=email).first()
-    if existing:
-        return "Email already exists"
+        existing = Student.query.filter_by(email=email).first()
+        if existing:
+            return "Email already exists"
 
-    student = Student(name=name, email=email, password=password)
-    db.session.add(student)
-    db.session.commit()
+        student = Student(name=name, email=email, password=password, contact=contact)
+        db.session.add(student)
+        db.session.commit()
 
-    return "Student Registered"
+        return redirect('/login')
+
+    return render_template("/auth/student_register.html")
 
 
-@auth.route("/company/register", methods=['POST'])
+@auth.route("/company/register", methods=['GET', 'POST'])
 def company_register():
-    name = request.form.get("name")
-    email = request.form.get("email")
-    password = request.form.get("password")
+    if request.method == 'POST':
 
-    existing = Company.query.filter_by(email=email).first()
-    if existing:
-        return "Company email already exists"
+        name = request.form.get("name")
+        email = request.form.get("email")
+        password = request.form.get("password")
+        industry = request.form.get("industry")
 
-    company=Company(name=name, email=email, password=password, approved=False)
-    db.session.add(company)
-    db.session.commit()
+        existing = Company.query.filter_by(email=email).first()
+        if existing:
+            return "Company email already exists"
 
-    return "Company Registered"
+        company=Company(name=name, email=email, password=password, approved=False, industry=industry)
+        db.session.add(company)
+        db.session.commit()
 
-@auth.route("/login", methods=["POST"])
+        return redirect('/login')
+
+    return render_template("/auth/company_register.html")
+
+@auth.route("/login", methods=["GET", "POST"])
 def login():
-    email = request.form["email"]
-    password = request.form["password"]
+    if request.method == 'POST':
+        role = request.form.get("role")
+        email = request.form.get("email")
+        password = request.form.get("password")
 
-    admin = Admin.query.filter_by(username=email, password=password).first()
-    if admin:
-        return redirect("/admin/dashboard")
+        if role == "admin":
 
-    company = Company.query.filter_by(email=email, password=password).first()
-    if company:
-        if not company.approved:
-            return "Waiting for admin approval"
-        return redirect("/company/dashboard")
+            admin = Admin.query.filter_by(email=email).first()
 
-    student = Student.query.filter_by(email=email, password=password).first()
-    if student:
-        return redirect("/student/dashboard")
+            if admin and admin.password == password:
+                session["admin_id"] = admin.id
+                session["role"] = "admin"
+                return redirect("/admin/dashboard")
+            else:
+                return render_template("/auth/login.html", error="Invalid admin email or password.")
 
-    return "Invalid credentials"
+        elif role == "student":
 
-@auth.route("/admin/dashboard")
-def admin_dashboard():
-    return "Admin Dashboard"
+            student = Student.query.filter_by(email=email).first()
 
-@auth.route("/student/dashboard")
-def student_dashboard():
-    return "Student Dashboard"
+            if student and student.password == password:
+                if not student.active:
+                    return render_template("/auth/login.html", error="Your account has been deactivated.")
+                session["student_id"] = student.id
+                session["role"] = "student"
+                return redirect("/student/dashboard")
+            else:
+                return render_template("/auth/login.html", error="Invalid student email or password.")
 
-@auth.route("/company/dashboard")
-def company_dashboard():
-    return "Company Dashboard"
+        elif role == "company":
+
+            company = Company.query.filter_by(email=email).first()
+
+            if company and company.password == password:
+                if not company.approved:
+                    return render_template("/auth/login.html", error="Company not approved yet.")
+                if not company.active:
+                    return render_template("/auth/login.html", error="Your account has been deactivated.")
+                session["company_id"] = company.id
+                session["role"] = "company"
+                return redirect("/company/dashboard")
+            else:
+                return render_template("/auth/login.html", error="Invalid company email or password.")
+
+    return render_template("/auth/login.html")
+
+
