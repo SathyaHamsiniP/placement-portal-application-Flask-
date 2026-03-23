@@ -228,57 +228,6 @@ def applications():
     )
 
 
-# ---------------- SEARCH SYSTEM ---------------- #
-
-@admin.route('/admin/students/search')
-def search_student():
-
-    check = admin_only()
-    if check:
-        return check
-
-    keyword = request.args.get('q')
-
-    if not keyword:
-        return render_template("admin/search_students.html", students=[])
-
-    students = Student.query.filter(
-        (Student.name.contains(keyword)) |
-        (Student.contact.contains(keyword))
-    ).all()
-
-    if keyword.isdigit():
-        students += Student.query.filter_by(id=int(keyword)).all()
-
-    return render_template(
-        "admin/search_students.html",
-        students=students
-    )
-
-
-@admin.route('/admin/companies/search')
-def search_company():
-
-    check = admin_only()
-    if check:
-        return check
-
-    keyword = request.args.get('q')
-
-    if not keyword:
-        return render_template("admin/search_companies.html", companies=[])
-
-    companies = Company.query.filter(
-        (Company.name.contains(keyword)) |
-        (Company.industry.contains(keyword))
-    ).all()
-
-    return render_template(
-        "admin/search_companies.html",
-        companies=companies
-    )
-
-
 # ---------------- DEACTIVATE USERS ---------------- #
 
 @admin.route("/admin/students/deactivate/<int:id>")
