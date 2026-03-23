@@ -9,6 +9,15 @@ from routes.student import student
 app = Flask(__name__)
 app.config.from_object(Config)
 app.config["SECRET_KEY"] = "placement_portal_secret"
+app.config['UPLOAD_FOLDER'] = 'static/uploads/resumes'
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
+app.config['SESSION_PERMANENT'] = True
+app.config['PERMANENT_SESSION_LIFETIME'] = 86400
+app.config['SESSION_REFRESH_EACH_REQUEST'] = True
+
+import os
+if not os.path.exists(app.config['UPLOAD_FOLDER']):
+    os.makedirs(app.config['UPLOAD_FOLDER'])
 app.register_blueprint(auth)
 app.register_blueprint(admin)
 app.register_blueprint(company)

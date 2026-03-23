@@ -53,7 +53,7 @@
                     </td>
                     <td class="text-end pe-4">
                         {% if app.student.resume %}
-                        <a href="{{ app.student.resume }}" target="_blank" class="btn btn-sm btn-outline-dark me-2">Resume</a>
+                        <a href="{{ url_for('static', filename='uploads/resumes/' + app.student.resume) }}" target="_blank" class="btn btn-sm btn-outline-dark me-2">Resume</a>
                         {% endif %}
                         <div class="btn-group">
                             <a href="{{ url_for('company.update_application_status', id=app.id, new_status='Shortlisted') }}" class="btn btn-sm btn-outline-info">Shortlist</a>

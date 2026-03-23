@@ -7,8 +7,8 @@ admin = Blueprint('admin', __name__)
 # ---------------- ADMIN ACCESS CONTROL ---------------- #
 
 def admin_only():
-    if session.get("role") != "admin":
-        return redirect("/login")
+    if not session.get("admin_id"):
+        return redirect(url_for("auth.login"))
     return None
 
 

@@ -23,6 +23,7 @@ class Student(db.Model):
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100), unique=True, nullable=False)
     contact = db.Column(db.String(15))
+    education = db.Column(db.String(200))
     skills = db.Column(db.Text)
     resume = db.Column(db.String(200))
     active = db.Column(db.Boolean, default=True)

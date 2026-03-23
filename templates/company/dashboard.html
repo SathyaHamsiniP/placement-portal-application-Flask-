@@ -4,62 +4,63 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Company Dashboard</h2>
-    <p>{{ company_name }}</p>
-    <p>{{ industry }}</p>
+    <div style="border-left: 5px solid var(--accent-color); padding-left: 15px;">
+        <h2 class="mb-0">{{ company_name }}</h2>
+        <span class="text-muted small fw-bold uppercase">{{ industry }} | Company Dashboard</span>
+    </div>
     <div class="d-flex align-items-center">
-        <a href="{{ url_for('company.view_shortlisted') }}" class="btn btn-outline-info me-3">View Shortlisted</a>
-        <a href="/company/job/new" class="btn btn-primary">Post New Job</a>
+        <a href="{{ url_for('company.view_shortlisted') }}" class="btn btn-outline-dark me-3">Shortlisted</a>
+        <a href="/company/job/new" class="btn btn-primary">Post Job</a>
     </div>
 </div>
 
 <div class="row g-4 mb-5">
-    <div class="col-md-6">
-        <div class="card h-100 border-top border-4 border-primary">
+    <div class="col-md-3">
+        <div class="card h-100">
             <div class="card-body">
                 <p class="text-muted mb-1 small fw-bold">JOBS POSTED</p>
                 <h3 class="mb-0">{{ stats.total_jobs }}</h3>
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card h-100 border-top border-4 border-success">
+    <div class="col-md-3">
+        <div class="card h-100">
             <div class="card-body">
-                <p class="text-muted mb-1 small fw-bold">TOTAL APPLICATIONS</p>
+                <p class="text-muted mb-1 small fw-bold">APPLICATIONS</p>
                 <h3 class="mb-0">{{ stats.total_applications }}</h3>
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card h-100 border-top border-4 border-primary">
+    <div class="col-md-3">
+        <div class="card h-100">
             <div class="card-body">
-                <p class="text-muted mb-1 small fw-bold">JOBS APPROVED</p>
+                <p class="text-muted mb-1 small fw-bold">APPROVED</p>
                 <h3 class="mb-0">{{ stats.approved_jobs }}</h3>
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card h-100 border-top border-4 border-primary">
+    <div class="col-md-3">
+        <div class="card h-100">
             <div class="card-body">
-                <p class="text-muted mb-1 small fw-bold">JOBS PENDING</p>
+                <p class="text-muted mb-1 small fw-bold">PENDING</p>
                 <h3 class="mb-0">{{ stats.pending_jobs }}</h3>
             </div>
         </div>
     </div>
 </div>
 
-<div class="card border-0 shadow-sm">
-    <div class="card-header bg-white py-3">
-        <h5 class="mb-0">Your Job Postings</h5>
+<div class="card border-0">
+    <div class="card-header bg-transparent py-4 px-4 border-0">
+        <h5 class="mb-0">Active Recruitment Pipeline</h5>
     </div>
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 shadow-none">
             <thead>
                 <tr>
-                    <th class="ps-4">Title</th>
+                    <th class="ps-4">Job Title</th>
                     <th>Status</th>
                     <th>Approval</th>
-                    <th class="text-end pe-4">Actions</th>
+                    <th class="text-end pe-4">Manage</th>
                 </tr>
             </thead>
             <tbody>
@@ -67,23 +68,24 @@
                 <tr>
                     <td class="ps-4 fw-bold">{{ job.title }}</td>
                     <td>
-                        <span
-                            class="badge {% if job.status == 'Active' %}bg-success-subtle text-success{% else %}bg-secondary-subtle text-secondary{% endif %}">
-                            {{ job.status }}
-                        </span>
+                        {% if job.status == 'Active' %}
+                        <span class="badge rounded-pill bg-light text-dark border px-3">Active</span>
+                        {% else %}
+                        <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3">Closed</span>
+                        {% endif %}
                     </td>
                     <td>
                         {% if job.approved %}
-                        <span class="text-success small fw-bold">Verified</span>
+                        <span class="text-dark small fw-bold">Verified</span>
                         {% else %}
-                        <span class="text-warning small fw-bold">Pending Approval</span>
+                        <span class="text-muted small italic">Awaiting Admin...</span>
                         {% endif %}
                     </td>
                     <td class="text-end pe-4">
-                        <a href="{{ url_for('company.job_applications', id=job.id) }}" class="btn btn-sm btn-outline-primary me-2">Applications</a>
+                        <a href="{{ url_for('company.job_applications', id=job.id) }}" class="btn btn-sm btn-outline-primary me-2 px-3">Apps</a>
                         <a href="{{ url_for('company.toggle_job_status', id=job.id) }}" 
-                           class="btn btn-sm {{ 'btn-outline-warning' if job.status == 'Active' else 'btn-outline-success' }}">
-                            {{ 'Close' if job.status == 'Active' else 'Re-open' }}
+                           class="btn btn-sm btn-link text-decoration-none text-muted small">
+                            {{ 'Close' if job.status == 'Active' else 'Activate' }}
                         </a>
                     </td>
                 </tr>

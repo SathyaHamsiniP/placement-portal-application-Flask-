@@ -4,8 +4,9 @@ from models.models import db, Company, Job, Application
 company = Blueprint('company', __name__)
 
 def company_only():
-    if session.get("role") != "company" or "company_id" not in session:
-        return redirect("/login")
+    if not session.get("company_id"):
+        return redirect(url_for("auth.login"))
+    return None
 
 @company.route("/company/dashboard")
 def company_dashboard():
@@ -77,3 +78,11 @@ def job_applications(id):
         return check
     applications = Application.query.filter_by(job_id=id).all()
     return render_template("/company/job_applications.html", applications=applications)
+
+@company.route('/company/shortlisted')
+def view_shortlisted():
+    check = company_only()
+    if check:
+        return check
+    applications = Application.query.filter_by(status='Shortlisted').all()
+    return render_template("/company/shortlisted_candidates.html", applications=applications)
