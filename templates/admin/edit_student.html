@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Student{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="section-header">
+            <h2 class="section-title">Edit Student Profile</h2>
+            <a href="{{ url_for('admin.list_students') }}" class="btn btn-outline-dark btn-sm">Cancel</a>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4">
+            <form method="POST">
+                <div class="row g-3">
+                    <div class="col-md-12 text-center mb-3">
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center border" style="width: 80px; height: 80px;">
+                            <i class="bi bi-person-fill text-muted fs-1"></i>
+                        </div>
+                        <p class="text-muted small mt-2">Student ID: #{{ student.id }}</p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted uppercase fw-bold">Full Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ student.name }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted uppercase fw-bold">Email Address</label>
+                        <input type="email" name="email" class="form-control" value="{{ student.email }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted uppercase fw-bold">Academic Branch</label>
+                        <input type="text" name="branch" class="form-control" value="{{ student.branch }}" required>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted uppercase fw-bold">Current CGPA</label>
+                        <input type="number" step="0.01" name="cgpa" class="form-control" value="{{ student.cgpa }}" required>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted uppercase fw-bold">Grad Year</label>
+                        <input type="number" name="grad_year" class="form-control" value="{{ student.grad_year }}" required>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Update Student Profile</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,14 +1,14 @@
 from flask import Flask
 from config import Config
 from models.models import db, Admin
-from routes.auth import auth
+from routes.authentication import auth
 from routes.admin import admin
-from routes.company import company
-from routes.student import student
+from routes.company_portal import company
+from routes.student_portal import student
 
 app = Flask(__name__)
 app.config.from_object(Config)
-app.config["SECRET_KEY"] = "placement_portal_secret"
+app.config["SECRET_KEY"] = "sathya-key"
 app.config['UPLOAD_FOLDER'] = 'static/uploads/resumes'
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 app.config['SESSION_PERMANENT'] = True
@@ -29,7 +29,7 @@ with app.app_context():
     db.create_all()
 
     if not Admin.query.first():
-        admin=Admin(email='admin@portal.com', password='admin123')
+        admin=Admin(email='admin@placement.com', password='admin123')
         db.session.add(admin)
         db.session.commit()
 

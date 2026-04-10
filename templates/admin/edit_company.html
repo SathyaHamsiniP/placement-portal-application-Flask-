@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Company{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="section-header">
+            <h2 class="section-title">Edit Organization Details</h2>
+            <a href="{{ url_for('admin.list_companies') }}" class="btn btn-outline-dark btn-sm">Cancel</a>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4">
+            <form method="POST">
+                <div class="row g-3">
+                    <div class="col-md-12 text-center mb-3">
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center border" style="width: 80px; height: 80px;">
+                            <i class="bi bi-building-fill text-muted fs-1"></i>
+                        </div>
+                        <p class="text-muted small mt-2">Company ID: #{{ company.id }}</p>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label small text-muted uppercase fw-bold">Company Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ company.name }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted uppercase fw-bold">Administrative Email</label>
+                        <input type="email" name="email" class="form-control" value="{{ company.email }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small text-muted uppercase fw-bold">Sectors / Industry</label>
+                        <input type="text" name="industry" class="form-control" value="{{ company.industry }}" required>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label small text-muted uppercase fw-bold">Official Website URL</label>
+                        <input type="url" name="website" class="form-control" value="{{ company.website }}" required>
+                    </div>
+
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Save Organization Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

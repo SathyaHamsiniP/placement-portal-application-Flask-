@@ -3,68 +3,70 @@ from models.models import db, Student, Company, Admin
 import os
 from werkzeug.utils import secure_filename
 
-auth = Blueprint('auth', __name__)
+auth = Blueprint('authentication', __name__)
 
 @auth.route("/")
 def index():
     return render_template("index.html")
 
-@auth.route("/student/register", methods=["GET","POST"])
-def student_register():
+@auth.route("/student/signup", methods=["GET","POST"])
+def student_signup():
     if request.method == 'POST':
         name = request.form.get("name")
         email = request.form.get("email")
         password = request.form.get("password")
-        contact = request.form.get("contact")
-        education = request.form.get("education")
+        phone = request.form.get("phone")
+        branch = request.form.get("branch")
+        cgpa = request.form.get("cgpa")
+        grad_year = request.form.get("grad_year")
         skills = request.form.get("skills")
 
-        existing = Student.query.filter_by(email=email).first()
-        if existing:
+        duplicate_student = Student.query.filter_by(email=email).first()
+        if duplicate_student:
             return "Email already exists"
 
-        # Handle file upload
+        # File uploading
         resume_filename = None
         if 'resume' in request.files:
             file = request.files['resume']
             if file and file.filename != '':
                 filename = secure_filename(file.filename)
-                # Append email prefix to make filename unique
+                # Email prefix to get unique filename
                 filename = f"{email.split('@')[0]}_{filename}"
                 file.save(os.path.join(current_app.config['UPLOAD_FOLDER'], filename))
                 resume_filename = filename
 
         student = Student(name=name, email=email, password=password, 
-                         contact=contact, education=education, 
-                         skills=skills, resume=resume_filename)
+                         phone=phone, branch=branch, cgpa=cgpa, 
+                         grad_year=grad_year, skills=skills, resume=resume_filename)
         db.session.add(student)
         db.session.commit()
 
         return redirect('/login')
 
-    return render_template("/auth/student_register.html")
+    return render_template("/auth/student_signup.html")
 
 
-@auth.route("/company/register", methods=['GET', 'POST'])
-def company_register():
+@auth.route("/company/signup", methods=['GET', 'POST'])
+def company_signup():
     if request.method == 'POST':
-
         name = request.form.get("name")
         email = request.form.get("email")
         password = request.form.get("password")
         industry = request.form.get("industry")
+        website = request.form.get("website")
 
-        existing = Company.query.filter_by(email=email).first()
-        if existing:
+        duplicate_company = Company.query.filter_by(email=email).first()
+        if duplicate_company:
             return "Company email already exists"
 
-        company=Company(name=name, email=email, password=password, approved=False, industry=industry)
+        company=Company(name=name, email=email, password=password, admin_approval="Pending", industry=industry)
         db.session.add(company)
         db.session.commit()
 
         return redirect('/login')
 
-    return render_template("/auth/company_register.html")
+    return render_template("/auth/company_signup.html")
 
 @auth.route("/login", methods=["GET", "POST"])
 def login():
@@ -78,7 +80,8 @@ def login():
             if admin and admin.password == password:
                 session.permanent = True
                 session["admin_id"] = admin.id
-                return redirect("/admin/dashboard")
+                session["admin_name"] = "Administrator"
+                return redirect("/admin/panel")
             else:
                 return render_template("/auth/login.html", error="Invalid admin email or password.")
 
@@ -89,21 +92,23 @@ def login():
                     return render_template("/auth/login.html", error="Your account has been deactivated.")
                 session.permanent = True
                 session["student_id"] = student.id
-                return redirect("/student/dashboard")
+                session["student_name"] = student.name
+                return redirect("/student/home")
             else:
                 return render_template("/auth/login.html", error="Invalid student email or password.")
 
         elif role == "company":
             company = Company.query.filter_by(email=email).first()
             if company and company.password == password:
-                if not company.approved:
+                if company.admin_approval == "Pending":
                     return render_template("/auth/login.html", error="Company not approved yet.")
                 if not company.active:
                     return render_template("/auth/login.html", error="Your account has been deactivated.")
                 
                 session.permanent = True
                 session["company_id"] = company.id
-                return redirect("/company/dashboard")
+                session["company_name"] = company.name
+                return redirect("/company/home")
             else:
                 return render_template("/auth/login.html", error="Invalid company email or password.")
 
@@ -112,6 +117,6 @@ def login():
 @auth.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for("auth.login"))
+    return redirect(url_for("authentication.login"))
 
 

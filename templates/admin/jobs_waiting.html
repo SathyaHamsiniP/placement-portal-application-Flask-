@@ -5,10 +5,13 @@
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0">Job Approval Queue</h2>
-    <a href="/admin/dashboard" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+    <h2 class="mb-0">Job Posts Awaiting Approval</h2>
+    <a href="/admin/panel" class="btn btn-outline-secondary btn-sm">Back to Panel</a>
 </div>
 
+<p class="text-muted small mb-0">
+    {{ jobs|length }} jobs waiting approval
+</p>
 {% if jobs %}
 <div class="card border-0 shadow-sm overflow-hidden">
     <div class="table-responsive">
@@ -18,6 +21,7 @@
                     <th class="ps-4">ID</th>
                     <th>Job Title</th>
                     <th>Company</th>
+                    <th>Posted On</th>
                     <th class="text-end pe-4">Actions</th>
                 </tr>
             </thead>
@@ -25,13 +29,17 @@
                 {% for job in jobs %}
                 <tr>
                     <td class="ps-4 text-muted fw-bold">#{{ job.id }}</td>
-                    <td><div class="fw-bold">{{ job.title }}</div></td>
+                    <td>
+                        <div class="fw-bold">{{ job.title }}</div>
+                    </td>
                     <td>
                         <span class="badge bg-light text-dark border p-2">{{ job.company.name }}</span>
                     </td>
+                    <td>{{ job.created.strftime('%d %b %Y') }}</td>
                     <td class="text-end pe-4">
                         <a href="/admin/jobs/accept/{{ job.id }}" class="btn btn-sm btn-success px-3 me-2">Approve</a>
-                        <a href="/admin/jobs/reject/{{ job.id }}" class="btn btn-sm btn-outline-danger px-3" onclick="return confirm('Reject this job posting?')">Reject</a>
+                        <a href="/admin/jobs/reject/{{ job.id }}" class="btn btn-sm btn-outline-danger px-3"
+                            onclick="return confirm('Reject this job posting?')">Reject</a>
                     </td>
                 </tr>
                 {% endfor %}
@@ -42,12 +50,7 @@
 {% else %}
 <div class="card border-0 shadow-sm">
     <div class="card-body text-center py-5">
-        <div class="text-muted mb-3">
-            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-briefcase mb-2" viewBox="0 0 16 16">
-                <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1h-3zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5zm1.886 6.914L15 7.151V12.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V7.15l6.114 1.764a1.5 1.5 0 0 0 .772 0zM2.33 6.622 1 6.237V4.5a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 .5.5v1.738l-1.33.384L8.414 7.922a.5.5 0 0 1-.328 0L2.33 6.622z"/>
-            </svg>
-        </div>
-        <p class="h5 text-muted">All clear!</p>
+        <p class="h5 text-muted">No pending jobs!</p>
         <p class="text-muted">There are no new job postings waiting for approval.</p>
     </div>
 </div>

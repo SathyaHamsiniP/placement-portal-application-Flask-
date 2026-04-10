@@ -1,155 +1,165 @@
 from flask import Blueprint, request, redirect, session, render_template, url_for
-from models.models import db, Student, Company, Job, Application
+from models.models import db, Student, Company, Job, Application, Placement
 
+from sqlalchemy import func
 admin = Blueprint('admin', __name__)
 
 
-# ---------------- ADMIN ACCESS CONTROL ---------------- #
-
-def admin_only():
+# Only admin access
+def only_admin():
     if not session.get("admin_id"):
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("authentication.login"))
     return None
 
 
-# ---------------- DASHBOARD ANALYTICS ---------------- #
-
-@admin.route("/admin/dashboard")
-def admin_dashboard():
-
+@admin.route("/admin/panel")
+def admin_panel():
     if "admin_id" not in session:
         return redirect("/login")
 
-    check = admin_only()
-    if check:
-        return check
+    access = only_admin()
+    if access:
+        return access
 
-    stats = {
+    from datetime import date
+    today = date.today()
+
+    analysis = {
         "total_students": Student.query.count(),
-        "total_companies": Company.query.count(),
-        "approved_companies" : Company.query.filter_by(approved=True).count(),
-        "pending_companies" : Company.query.filter_by(approved=False).count(),
-        "total_jobs": Job.query.count(),
-        "total_applications": Application.query.count()
+        "accepted_companies" : Company.query.filter_by(admin_approval='Verified').count(),
+        "waiting_companies" : Company.query.filter_by(admin_approval='Pending').count(),
+        "accepted_jobs" : Job.query.filter_by(admin_approval='Verified').count(),
+        "waiting_jobs" : Job.query.filter_by(admin_approval='Pending').count(),
+        "applications_received": Application.query.count(),
+        "placements_done":Placement.query.filter(Placement.placement_date != None).count(),
+        "apps_today": Application.query.filter(func.date(Application.applied) == today).count(),
+        "jobs_today": Job.query.filter(func.date(Job.created) == today).count(),
+        "students_today": Student.query.filter(func.date(Student.created) == today).count()
     }
 
-    return render_template("admin/dashboard.html", stats=stats)
+    # Branch distribution across entire platform
+    branch_stats = db.session.query(Student.branch, func.count(Application.id))\
+        .join(Application, Student.id == Application.student_id)\
+        .group_by(Student.branch).all()
+    
+    branch_labels = [row[0] or "General" for row in branch_stats]
+    branch_counts = [row[1] for row in branch_stats]
 
+    return render_template("admin/panel.html", 
+                         analysis=analysis,
+                         branch_labels=branch_labels,
+                         branch_counts=branch_counts)
 
-# ---------------- COMPANY APPROVAL SYSTEM ---------------- #
+# Approve/reject companies
+@admin.route('/admin/companies/waiting')
+def companies_waiting():
 
-@admin.route('/admin/companies/pending')
-def pending_companies():
+    access = only_admin()
+    if access:
+        return access
 
-    check = admin_only()
-    if check:
-        return check
-
-    companies = Company.query.filter_by(approved=False).all()
+    companies = Company.query.filter_by(admin_approval='Pending').all()
 
     return render_template(
-        "admin/pending_companies.html",
+        "admin/companies_waiting.html",
         companies=companies
     )
 
 
-@admin.route('/admin/companies/accept/<int:id>')
-def approve_company(id):
+@admin.route('/admin/accept/company/<int:id>')
+def company_accept(id):
 
-    check = admin_only()
-    if check:
-        return check
+    access = only_admin()
+    if access:  
+        return access
 
     company = Company.query.get(id)
 
     if company is None:
-        return {"error": "Company not found"}, 404
+        return {"error": "Company does not exist"}, 404
 
-    company.approved = True
+    company.admin_approval = 'Verified'
     db.session.commit()
 
-    return redirect(url_for("admin.pending_companies"))
+    return redirect(url_for("admin.companies_waiting"))
 
 
-@admin.route('/admin/companies/reject/<int:id>')
-def reject_company(id):
+@admin.route('/admin/reject/company/<int:id>')
+def company_reject(id):
 
-    check = admin_only()
-    if check:
-        return check
+    access = only_admin()
+    if access:
+        return access
 
     company = Company.query.get(id)
 
     if company is None:
-        return {"error": "Company not found"}, 404
+        return {"error": "Company does not exist"}, 404
 
     db.session.delete(company)
     db.session.commit()
 
-    return redirect(url_for("admin.pending_companies"))
+    return redirect(url_for("admin.companies_waiting"))
 
+# Approve/reject jobs
+@admin.route('/admin/jobs/waiting')
+def jobs_waiting():
 
-# ---------------- JOB APPROVAL SYSTEM ---------------- #
+    access = only_admin()
+    if access:
+        return access
 
-@admin.route('/admin/jobs/pending')
-def pending_jobs():
-
-    check = admin_only()
-    if check:
-        return check
-
-    jobs = Job.query.filter_by(approved=False).all()
+    jobs = Job.query.filter_by(admin_approval='Pending').all()
 
     return render_template(
-        "admin/pending_jobs.html",
+        "admin/jobs_waiting.html",
         jobs=jobs
     )
 
 
 @admin.route('/admin/jobs/accept/<int:id>')
-def accept_job(id):
+def job_accept(id):
 
-    check = admin_only()
-    if check:
-        return check
+    access = only_admin()
+    if access:
+        return access
 
     job = Job.query.get(id)
 
     if job is None:
-        return {"error": "Job not found"}, 404
+        return {"error": "No Such Job"}, 404
 
-    job.approved = True
+    job.admin_approval = 'Verified'
     db.session.commit()
 
-    return redirect(url_for("admin.pending_jobs"))
+    return redirect(url_for("admin.jobs_waiting"))
 
 
 @admin.route('/admin/jobs/reject/<int:id>')
-def reject_job(id):
+def job_reject(id): 
 
-    check = admin_only()
-    if check:
-        return check
+    access = only_admin()
+    if access:
+        return access
 
     job = Job.query.get(id)
 
     if job is None:
-        return {"error": "Job not found"}, 404
+        return {"error": "No Such Job"}, 404
 
     db.session.delete(job)
     db.session.commit()
 
-    return redirect(url_for("admin.pending_jobs"))
+    return redirect(url_for("admin.jobs_waiting"))
 
 
-# ---------------- VIEW ENTITIES ---------------- #
+# View students/companies/jobs/applications
+@admin.route('/admin/student-list')
+def list_students():
 
-@admin.route('/admin/students')
-def students():
-
-    check = admin_only()
-    if check:
-        return check
+    access = only_admin()
+    if access:
+        return access
 
     q = request.args.get('q', '').strip()
 
@@ -165,18 +175,19 @@ def students():
         data = Student.query.all()
 
     return render_template(
-        "admin/students.html",
+        "admin/list_students.html",
         students=data,
         query=q
     )
 
 
-@admin.route('/admin/companies')
-def companies():
 
-    check = admin_only()
-    if check:
-        return check
+@admin.route('/admin/company-list')
+def list_companies():
+
+    access = only_admin()
+    if access:
+        return access
 
     q = request.args.get('q', '').strip()
 
@@ -192,50 +203,49 @@ def companies():
         data = Company.query.all()
 
     return render_template(
-        "admin/companies.html",
+        "admin/list_companies.html",
         companies=data,
         query=q
     )
 
 
-@admin.route('/admin/jobs')
-def jobs():
+@admin.route('/admin/job-list')
+def list_jobs():
 
-    check = admin_only()
-    if check:
-        return check
+    access = only_admin()
+    if access:
+        return access
 
     data = Job.query.all()
 
     return render_template(
-        "admin/jobs.html",
+        "admin/list_jobs.html",
         jobs=data
     )
 
 
-@admin.route('/admin/applications')
-def applications():
+@admin.route('/admin/application-list')
+def list_applications():
 
-    check = admin_only()
-    if check:
-        return check
+    access = only_admin()
+    if access:
+        return access
 
     data = Application.query.all()
 
     return render_template(
-        "admin/applications.html",
+        "admin/list_applications.html",
         applications=data
     )
 
 
-# ---------------- DEACTIVATE USERS ---------------- #
+# blacklist students/companies
+@admin.route("/admin/students/blacklist/<int:id>")
+def blacklist_student(id):
 
-@admin.route("/admin/students/deactivate/<int:id>")
-def deactivate_student(id):
-
-    check = admin_only()
-    if check:
-        return check
+    access = only_admin()
+    if access:
+        return access
 
     student = Student.query.get(id)
 
@@ -245,15 +255,49 @@ def deactivate_student(id):
     student.active = False
     db.session.commit()
 
-    return redirect(url_for("admin.students"))
+    return redirect(url_for("admin.list_students"))
 
 
-@admin.route("/admin/companies/deactivate/<int:id>")
-def deactivate_company(id):
+@admin.route("/admin/students/edit/<int:id>", methods=["GET", "POST"])
+def edit_student(id):
+    access = only_admin()
+    if access:
+        return access
+    student = Student.query.get(id)
+    if not student:
+        return {"error": "Student not found"}, 404
+    if request.method == "POST":
+        student.name = request.form.get("name")
+        student.email = request.form.get("email")
+        student.branch = request.form.get("branch")
+        student.cgpa = float(request.form.get("cgpa"))
+        student.grad_year = int(request.form.get("grad_year"))
+        db.session.commit()
+        return redirect(url_for("admin.list_students"))
+    return render_template("admin/edit_student.html", student=student)
 
-    check = admin_only()
-    if check:
-        return check
+
+@admin.route("/admin/students/delete/<int:id>")
+def delete_student(id):
+    access = only_admin()
+    if access:
+        return access
+    student = Student.query.get(id)
+    if not student:
+        return {"error": "Student not found"}, 404
+    Application.query.filter_by(student_id=id).delete()
+    Placement.query.filter_by(student_id=id).delete()
+    db.session.delete(student)
+    db.session.commit()
+    return redirect(url_for("admin.list_students"))
+
+
+@admin.route("/admin/companies/blacklist/<int:id>")
+def blacklist_company(id):
+
+    access = only_admin()
+    if access:
+        return access
 
     company = Company.query.get(id)
 
@@ -263,4 +307,40 @@ def deactivate_company(id):
     company.active = False
     db.session.commit()
 
-    return redirect(url_for("admin.companies"))
+    return redirect(url_for("admin.list_companies"))
+
+
+@admin.route("/admin/companies/edit/<int:id>", methods=["GET", "POST"])
+def edit_company(id):
+    access = only_admin()
+    if access:
+        return access
+    company = Company.query.get(id)
+    if not company:
+        return {"error": "Company not found"}, 404
+    if request.method == "POST":
+        company.name = request.form.get("name")
+        company.email = request.form.get("email")
+        company.industry = request.form.get("industry")
+        company.website = request.form.get("website")
+        db.session.commit()
+        return redirect(url_for("admin.list_companies"))
+    return render_template("admin/edit_company.html", company=company)
+
+
+@admin.route("/admin/companies/delete/<int:id>")
+def delete_company(id):
+    access = only_admin()
+    if access:
+        return access
+    company = Company.query.get(id)
+    if not company:
+        return {"error": "Company not found"}, 404
+    jobs = Job.query.filter_by(company_id=id).all()
+    for job in jobs:
+        Application.query.filter_by(job_id=job.id).delete()
+        Placement.query.filter_by(job_id=job.id).delete()
+        db.session.delete(job)
+    db.session.delete(company)
+    db.session.commit()
+    return redirect(url_for("admin.list_companies"))
