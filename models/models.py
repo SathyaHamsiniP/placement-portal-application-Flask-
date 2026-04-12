@@ -1,3 +1,5 @@
+# Day 1
+
 from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
@@ -7,6 +9,7 @@ class Admin(db.Model):
     email=db.Column(db.String(120), unique=True, nullable=False)
     password=db.Column(db.String(200), nullable=False)
 
+# Extra created
 class Company(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     email=db.Column(db.String(120), unique=True, nullable=False)
@@ -20,6 +23,7 @@ class Company(db.Model):
 
     jobs = db.relationship('Job', backref='company')
 
+# Extra created, cgpa, branch, grad_year
 class Student(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     email=db.Column(db.String(120), unique=True, nullable=False)
@@ -36,6 +40,7 @@ class Student(db.Model):
 
     applications = db.relationship('Application', backref='student')
 
+# Extra created, min_cgpa, experience
 class Job(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(100), nullable=False)
@@ -53,6 +58,7 @@ class Job(db.Model):
     company_id = db.Column(db.Integer, db.ForeignKey('company.id'), nullable=False)
     applications = db.relationship('Application', backref='job')
 
+# Extra applied, updated
 class Application(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     status = db.Column(db.String(50), default="Applied")
@@ -65,6 +71,7 @@ class Application(db.Model):
     db.UniqueConstraint('student_id', 'job_id', name='unique_application'),
 )
 
+# Extra placement_date, join_date
 class Placement(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     placement_date = db.Column(db.DateTime)

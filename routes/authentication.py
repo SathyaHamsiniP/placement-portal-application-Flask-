@@ -1,3 +1,5 @@
+# Day 2
+
 from flask import Blueprint, request, redirect, url_for, render_template, session, current_app
 from models.models import db, Student, Company, Admin
 import os
@@ -5,10 +7,12 @@ from werkzeug.utils import secure_filename
 
 auth = Blueprint('authentication', __name__)
 
+# Landing
 @auth.route("/")
 def index():
     return render_template("index.html")
 
+# Register
 @auth.route("/student/signup", methods=["GET","POST"])
 def student_signup():
     if request.method == 'POST':
@@ -68,6 +72,7 @@ def company_signup():
 
     return render_template("/auth/company_signup.html")
 
+# Login
 @auth.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == 'POST':

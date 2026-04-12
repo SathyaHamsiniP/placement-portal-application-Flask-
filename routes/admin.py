@@ -1,3 +1,5 @@
+# Day 2 
+
 from flask import Blueprint, request, redirect, session, render_template, url_for
 from models.models import db, Student, Company, Job, Application, Placement
 
@@ -37,6 +39,7 @@ def admin_panel():
         "students_today": Student.query.filter(func.date(Student.created) == today).count()
     }
 
+    # Extra graph
     # Branch distribution across entire platform
     branch_stats = db.session.query(Student.branch, func.count(Application.id))\
         .join(Application, Student.id == Application.student_id)\
@@ -147,7 +150,7 @@ def job_reject(id):
     if job is None:
         return {"error": "No Such Job"}, 404
 
-    db.session.delete(job)
+    job.admin_approval = 'Rejected'
     db.session.commit()
 
     return redirect(url_for("admin.jobs_waiting"))
@@ -239,7 +242,7 @@ def list_applications():
     )
 
 
-# blacklist students/companies
+# blacklist, edit, delete students
 @admin.route("/admin/students/blacklist/<int:id>")
 def blacklist_student(id):
 
@@ -292,6 +295,7 @@ def delete_student(id):
     return redirect(url_for("admin.list_students"))
 
 
+# blacklist, edit, delete companies
 @admin.route("/admin/companies/blacklist/<int:id>")
 def blacklist_company(id):
 

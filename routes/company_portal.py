@@ -1,3 +1,5 @@
+# Day 5
+
 from flask import Blueprint, request, redirect, url_for, render_template, session, flash
 from models.models import db, Company, Job, Application, Student, Placement
 from sqlalchemy import func
@@ -39,6 +41,7 @@ def company_home():
 
     jobs = Job.query.filter_by(company_id=company_id).all()
     
+    # Extra graph
     # Application trend over months
     all_apps = Application.query.join(Job).filter(Job.company_id == company_id).all()
     
@@ -88,7 +91,7 @@ def create_job():
     company_id = session.get("company_id")
     curr_company = Company.query.get(company_id)
 
-    # REQ #3: Security Guard - Only Verified companies can create jobs
+    # Only Verified companies can create jobs
     if curr_company.admin_approval != "Verified":
         flash("Your account is awaiting admin approval. You cannot post placement drives yet.", "warning")
         return redirect(url_for("company_workspace.company_home"))
@@ -211,7 +214,7 @@ def applications(id):
     access = only_company()
     if access:
         return access
-    # VISIBILITY FILTER: Hide anyone who is already placed
+    # Hide anyone who is already placed
     placed_student_ids = db.session.query(Placement.student_id).subquery()
     applications = Application.query.filter_by(job_id=id).filter(~Application.student_id.in_(placed_student_ids)).all()
     return render_template("/company/applications.html", applications=applications)
@@ -231,7 +234,7 @@ def view_all_applications():
     if access:
         return access
     company_id = session.get("company_id")
-    # VISIBILITY FILTER: Hide anyone who is already placed
+    # Hide anyone who is already placed
     placed_student_ids = db.session.query(Placement.student_id).subquery()
     applications = Application.query.join(Job).filter(Job.company_id == company_id, Job.admin_approval=="Verified").filter(~Application.student_id.in_(placed_student_ids)).all()
     return render_template("/company/applications.html", applications=applications, title="All Applications")
@@ -242,7 +245,7 @@ def shortlisted():
     if access:
         return access
     company_id = session.get("company_id")
-    # VISIBILITY FILTER: Hide students placed by OTHERS, but show those placed by THIS company
+    # Hide students placed by OTHERS, but show those placed by THIS company
     placed_elsewhere = db.session.query(Placement.student_id).join(Job).filter(Job.company_id != company_id).subquery()
     
     applications = Application.query.join(Job).filter(Job.company_id == company_id).filter(Application.status.in_(['Shortlisted', 'Interviewed', 'Offered', 'Placed'])).filter(~Application.student_id.in_(placed_elsewhere)).all()

@@ -1,3 +1,5 @@
+<!-- Day 16 -->
+
 {% extends "base.html" %}
 
 {% block title %}Browse Jobs{% endblock %}
@@ -25,6 +27,8 @@
     <div class="bg-success text-white p-3 rounded-circle me-4">
         <i class="bi bi-patch-check-fill fs-3"></i>
     </div>
+
+    <!-- One student one placement on Day 30-->
     <div>
         <h5 class="fw-bold mb-1">Congratulations! You've been Placed.</h5>
         <p class="mb-0 text-success-emphasis small">Your recruitment journey is successful. New applications are now
@@ -94,7 +98,7 @@
         </div>
     </div>
 
-    <!-- Job Detail Modal -->
+    <!-- Job Detail Modal (improvised from card) on Day 29-->
     <div class="modal fade" id="jobModal{{ job.id }}" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content border-0 shadow-lg">
@@ -132,7 +136,7 @@
                     <button type="button" class="btn btn-link text-muted text-decoration-none"
                         data-bs-dismiss="modal">Close</button>
                     {% if job.id in applied_ids %}
-                    <button class="btn btn-dark px-5 disabled" disabled>✔ Already Applied</button>
+                    <button class="btn btn-dark px-5 disabled" disabled>Already Applied</button>
                     {% elif is_placed %}
                     <button class="btn btn-success px-5 disabled" disabled><i class="bi bi-lock-fill me-2"></i>Placement
                         Secured</button>

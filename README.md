@@ -30,8 +30,9 @@ Implemented recruiter-side tracking includes:
 * placement-drive lifecycle management
 * job visibility control (open / closed switching)
 * applicant stage transitions across evaluation rounds
+* non-destructive job rejection visibility (viewing reasons for disapproval)
 * branch-wise applicant distribution analysis
-* aggregated hiring funnel statistics
+* aggregated hiring statistics (including active and rejected drives)
 
 These analytics allow recruiters to evaluate response quality instead of only counting applications.
 
@@ -58,7 +59,7 @@ Applications move through recruiter-controlled evaluation stages instead of rema
 Supported transitions include:
 
 * submission stage
-* screening stage
+* review stage
 * interview stage
 * offer stage
 * acceptance stage
@@ -66,6 +67,13 @@ Supported transitions include:
 Each transition updates stored application state for dashboard analytics.
 
 ---
+## One Student - One Placement Policy
+
+Students once placed in a company, cannot apply for any other placement Drives.
+Placed student records are not visible to any company, except for the company they are placed in.
+
+* job application buttons disabled
+* placed student records are visible only to the company they are placed in - in the respective company's shortlisted list
 
 ## Resume Storage Strategy
 
@@ -89,11 +97,12 @@ The administrator panel acts as a moderation layer between recruiters and studen
 Administrative controls include:
 
 * recruiter verification before activation
-* placement-drive approval filtering
-* searchable student directory
-* searchable recruiter directory
+* non-destructive placement-drive rejection (preserving data for recruiter feedback)
+* automated UI locking for rejected recruitment drives
+* searchable and editable student directory
+* searchable and editable recruiter directory
 * platform-wide activity summaries
-* account deactivation support
+* account deactivation and deletion support
 
 This prevents unverified placement drives from appearing in the student interface.
 
@@ -119,7 +128,8 @@ Instead of static counts, recruiter dashboards expose response-quality indicator
 * number of drives awaiting approval
 * total applicants per recruiter
 * pending evaluation workload
-* branch distribution of applicants
+* historical role analytics (including rejected and closed drives)
+* peak placement season
 * progression counts across evaluation stages
 
 These metrics help simulate decision-support behavior seen in real hiring dashboards.
@@ -130,7 +140,7 @@ These metrics help simulate decision-support behavior seen in real hiring dashbo
 
 Core entities participating in placement coordination:
 
-* Administrator accounts
+* Administrator account
 * Recruiter organizations
 * Student academic profiles
 * Placement drives
@@ -140,6 +150,7 @@ Core entities participating in placement coordination:
 Relationships enforce structured mapping between drives, applicants, and recruiter ownership.
 
 ---
+
 
 ## Technology Choices
 
@@ -156,31 +167,50 @@ Bootstrap layout utilities
 
 ---
 
-## Local Execution Workflow
+## Local Execution Workflow (For Users)
 
-Create environment:
+1. **Create & Activate Environment**:
+   ```bash
+   python -m venv venv
+   # Windows:
+   venv\Scripts\activate
+   # macOS/Linux:
+   source venv/bin/activate
+   ```
 
-python -m venv venv
+2. **Install Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Activate environment:
+3. **Build Database Schema**: 
+   (Since the migration folder is provided, you only need to apply it)
+   ```bash
+   flask db upgrade
+   ```
 
-venv\Scripts\activate
+4. **Seed Demo Data**:
+   (Populates 10+ Companies, 20+ Students, and various Job Drives)
+   ```bash
+   python seeding.py
+   ```
 
-Install dependencies:
-
-pip install -r requirements.txt
-
-Initialize schema:
-
-flask db init
-flask db migrate
-flask db upgrade
-
-Run server:
-
-flask run
+5. **Run Server**:
+   ```bash
+   flask run
+   ```
 
 ---
+
+## Demo Login Credentials
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | admin@placement.com | admin123 |
+| **Company** | company1@demo.com | Demo123 |
+| **Student** | student1@demo.com | Demo123 |
+
+*(Refer to seeding.py for more demo accounts)*
 
 ## Implementation Notes
 
@@ -191,5 +221,6 @@ This system emphasizes workflow correctness over interface complexity. The focus
 * tracking application-stage transitions
 * supporting structured recruiter analytics
 * preventing duplicate submissions
+* restricting further applications or selections after placement confirmation
 
 These behaviors together approximate a simplified campus recruitment coordination environment.

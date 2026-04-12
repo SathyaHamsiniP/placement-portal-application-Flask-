@@ -1,3 +1,5 @@
+<!-- Day 12 -->
+
 {% extends "base.html" %}
 
 {% block title %}Application Management{% endblock %}
@@ -9,6 +11,8 @@
             <h2 class="section-title mb-1">{% if title %}{{ title }}{% else %}Job Candidates{% endif %}</h2>
             {% if applications %}
             <p class="text-muted small">Tracking {{ applications|length }} applicants for your job portfolio.</p>
+
+            <!-- Code logiic improvement on Day 30-->
             <p>Note: If you place a student in your company, they will not be visible in the
                 applications list for other companies.</p>
             {% else %}

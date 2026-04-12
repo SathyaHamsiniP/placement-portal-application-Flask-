@@ -1,3 +1,5 @@
+<!-- Day 5 -->
+
 {% extends "base.html" %}
 
 {% block title %}Edit Student{% endblock %}
@@ -10,11 +12,13 @@
             <a href="{{ url_for('admin.list_students') }}" class="btn btn-outline-dark btn-sm">Cancel</a>
         </div>
 
+        <!-- Show already present values -->
         <div class="card border-0 shadow-sm p-4">
             <form method="POST">
                 <div class="row g-3">
                     <div class="col-md-12 text-center mb-3">
-                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center border" style="width: 80px; height: 80px;">
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center border"
+                            style="width: 80px; height: 80px;">
                             <i class="bi bi-person-fill text-muted fs-1"></i>
                         </div>
                         <p class="text-muted small mt-2">Student ID: #{{ student.id }}</p>
@@ -37,12 +41,14 @@
 
                     <div class="col-md-3">
                         <label class="form-label small text-muted uppercase fw-bold">Current CGPA</label>
-                        <input type="number" step="0.01" name="cgpa" class="form-control" value="{{ student.cgpa }}" required>
+                        <input type="number" step="0.01" name="cgpa" class="form-control" value="{{ student.cgpa }}"
+                            required>
                     </div>
 
                     <div class="col-md-3">
                         <label class="form-label small text-muted uppercase fw-bold">Grad Year</label>
-                        <input type="number" name="grad_year" class="form-control" value="{{ student.grad_year }}" required>
+                        <input type="number" name="grad_year" class="form-control" value="{{ student.grad_year }}"
+                            required>
                     </div>
 
                     <div class="col-12 mt-4">

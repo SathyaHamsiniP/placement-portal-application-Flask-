@@ -1,3 +1,5 @@
+# Day 7
+
 from flask import Blueprint, request, redirect, url_for, render_template, session, current_app, flash
 from models.models import db, Student, Job, Application, Company
 import os
@@ -50,7 +52,7 @@ def update_profile():
         # Sync session name
         session["student_name"] = curr_student.name
         
-        # Handle Resume Update
+        # Resume Update
         if 'resume' in request.files:
             file = request.files['resume']
             if file and file.filename != '':
@@ -113,6 +115,7 @@ def submit_application(job_id):
     
     return redirect(url_for("student_portal.student_home"))
 
+# One student one placement
 def block_application():
     student_id = session.get("student_id")
     apps = Application.query.join(Job).filter(Application.student_id==student_id).all()

@@ -1,3 +1,5 @@
+<!-- Day 14 -->
+
 {% extends "base.html" %}
 
 {% block title %}Manage Job Postings{% endblock %}
@@ -22,6 +24,7 @@
                 <tr>
                     <th class="ps-4 py-3">ID</th>
                     <th class="py-3">Role Details</th>
+                    <th class="py-3 text-center">Approval</th>
                     <th class="py-3">Compensation</th>
                     <th class="py-3 text-center">Status</th>
                     <th class="py-3 text-center">Applications</th>
@@ -40,6 +43,13 @@
                         <div class="text-muted" style="font-size: 0.75rem;">Created: {{ job.created.strftime('%d %b %Y')
                             }}</div>
                     </td>
+                    <td class="text-center">
+                        <span
+                            class="badge rounded-pill {% if job.admin_approval == 'Verified' %}bg-success-subtle text-success{% elif job.admin_approval == 'Rejected' %}bg-danger-subtle text-danger{% else %}bg-warning-subtle text-warning{% endif %} px-3"
+                            style="font-size: 0.7rem;">
+                            {{ job.admin_approval }}
+                        </span>
+                    </td>
                     <td>
                         <div class="fw-bold">{{ job.salary }}</div>
                         <div class="text-muted small">{{ job.location }}</div>
@@ -56,8 +66,10 @@
                         </a>
                     </td>
                     <td class="text-end pe-4">
+                        {% if job.admin_approval != 'Rejected' %}
                         <div class="d-flex justify-content-end align-items-center gap-2">
-                            <a href="/company/job/edit/{{ job.id }}" class="btn btn-sm btn-outline-dark" title="Edit Drive">
+                            <a href="/company/job/edit/{{ job.id }}" class="btn btn-sm btn-outline-dark"
+                                title="Edit Drive">
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <a href="/company/job/{{ job.id }}/change"
@@ -69,11 +81,15 @@
                                 <i class="bi bi-check-circle me-1"></i> Open
                                 {% endif %}
                             </a>
-                            <a href="/company/job/delete/{{ job.id }}" class="btn btn-sm btn-outline-danger" 
-                               onclick="return confirm('Permanently delete this placement drive? All related applications will be lost.')" title="Delete Drive">
+                            <a href="/company/job/delete/{{ job.id }}" class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Permanently delete this placement drive? All related applications will be lost.')"
+                                title="Delete Drive">
                                 <i class="bi bi-trash"></i>
                             </a>
                         </div>
+                        {% else %}
+                        <span class="text-muted small italic">Drive Locked</span>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -96,6 +112,14 @@
 
     .bg-success-subtle {
         background-color: #dcfce7;
+    }
+
+    .bg-warning-subtle {
+        background-color: #fef3c7;
+    }
+
+    .bg-danger-subtle {
+        background-color: #fee2e2;
     }
 
     .bg-secondary-subtle {
