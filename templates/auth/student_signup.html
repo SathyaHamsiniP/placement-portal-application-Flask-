@@ -7,49 +7,65 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student Registration - Placement Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         :root {
-            --primary-color: #0f172a;
-            --accent-color: #f97316;
+            --primary-color: #f97316;
+            --secondary-color: #0f172a;
+            --bg-color: #f8fafc;
         }
 
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            background-color: var(--bg-color);
             color: #1e293b;
             display: flex;
             align-items: center;
             justify-content: center;
             min-height: 100vh;
             margin: 0;
-            padding: 3rem 0;
+            padding: 4rem 0;
         }
 
         .register-card {
             background: white;
-            border: 1px solid rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.05);
             border-radius: 24px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
             width: 100%;
-            max-width: 600px;
-            padding: 3rem;
+            max-width: 650px;
+            padding: 3.5rem;
+            position: relative;
+            overflow: hidden;
         }
 
-        .btn-primary {
-            background-color: var(--accent-color);
+        .register-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+        }
+
+        .btn-accent {
+            background-color: var(--primary-color);
+            color: white;
             border: none;
             padding: 1rem;
             font-weight: 700;
-            border-radius: 50px;
-            transition: all 0.3s ease;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        .btn-primary:hover {
+        .btn-accent:hover {
             background-color: #ea580c;
             transform: translateY(-2px);
             box-shadow: 0 15px 25px -5px rgba(249, 115, 22, 0.3);
+            color: white;
         }
 
         .form-control,
@@ -59,22 +75,50 @@
             border: 1px solid #e2e8f0;
             background-color: #f8fafc;
             font-size: 0.95rem;
+            transition: all 0.2s;
         }
 
-        .brand-text {
-            font-weight: 800;
-            letter-spacing: -1.5px;
-            color: var(--primary-color);
-            margin-bottom: 2rem;
-            text-align: center;
-            font-size: 1.75rem;
+        .form-control:focus,
+        .form-select:focus {
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1);
+            border-color: var(--primary-color);
+            background-color: white;
+        }
+
+        .back-link {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            color: var(--secondary-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .back-link:hover {
+            opacity: 1;
+            color: var(--secondary-color);
+        }
+
+        .text-accent {
+            color: var(--primary-color) !important;
         }
     </style>
 </head>
 
 <body>
+    <a href="/" class="back-link">
+        <i class="bi bi-arrow-left"></i> Back to Landing
+    </a>
+
     <div class="register-card">
-        <h5 class="text-center mb-4 fw-bold">Register as a Student</h5>
+        <h3 class="fw-800 text-center mb-2">Student Registration</h3>
+        <p class="text-muted text-center mb-5">Create your profile to start applying for opportunities.</p>
 
         <form method="POST" enctype="multipart/form-data">
             <div class="row">
@@ -127,19 +171,19 @@
                 <input type="text" name="skills" class="form-control" placeholder="Python, SQL, React...">
             </div>
 
-            <div class="mb-4">
+            <div class="mb-5">
                 <label class="form-label small fw-bold text-muted text-uppercase">Upload Resume (PDF only)</label>
                 <input type="file" name="resume" class="form-control" accept=".pdf" required>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 mb-4">
-                Create Account
+            <button type="submit" class="btn btn-accent w-100 mb-4">
+                Create Placement Profile
             </button>
         </form>
 
-        <div class="text-center pt-3 border-top">
-            <div class="text-muted small">Already registered? <a href="/login"
-                    class="fw-bold text-orange text-decoration-none" style="color: var(--accent-color);">Sign In</a>
+        <div class="text-center pt-4 border-top">
+            <div class="text-muted small">Already on the portal? <a href="/login"
+                    class="fw-bold text-accent text-decoration-none">Sign In Now</a>
             </div>
         </div>
     </div>

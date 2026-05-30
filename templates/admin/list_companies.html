@@ -8,7 +8,7 @@
 
 <div class="section-header">
     <h2 class="section-title">Verified Organizations</h2>
-    <a href="/admin/panel" class="btn btn-outline-dark btn-sm">Return to Panel</a>
+    <!-- Redundant "Return to Panel" removed as it's in the sidebar -->
 </div>
 
 <!-- Search Bar -->
@@ -63,20 +63,20 @@
                 <td>
                     {% if c.admin_approval == 'Verified' %}
                     <span
-                        class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill small">Approved</span>
+                        class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill small">Approved</span>
                     {% else %}
                     <span
-                        class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-1 rounded-pill small">Awaiting
+                        class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill small">Awaiting
                         Approval</span>
                     {% endif %}
                 </td>
                 <td>
                     {% if c.active %}
                     <span
-                        class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill small">Active</span>
+                        class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill small">Active</span>
                     {% else %}
                     <span
-                        class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill small">Access
+                        class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill small">Access
                         Blocked</span>
                     {% endif %}
                 </td>
@@ -91,7 +91,7 @@
                             <i class="bi bi-slash-circle"></i> Disable
                         </a>
                         {% else %}
-                        <span class="badge bg-secondary px-3 py-1">Blocked</span>
+                        <span class="badge bg-secondary px-3 py-2">Blocked</span>
                         {% endif %}
                         <a href="/admin/companies/delete/{{ c.id }}" class="btn btn-sm btn-outline-danger"
                             onclick="return confirm('WARNING: Are you sure you want to permanently delete this company and all their drives?')">

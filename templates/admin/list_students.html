@@ -6,7 +6,7 @@
 
 <div class="section-header">
     <h2 class="section-title">Student Records</h2>
-    <a href="/admin/panel" class="btn btn-outline-dark btn-sm">Return to Panel</a>
+    <!-- Redundant "Return to Panel" removed -->
 </div>
 
 <!-- Search Bar -->
@@ -18,6 +18,11 @@
                 <input type="text" name="q" class="form-control border-0 ps-2"
                     placeholder="Search by name, ID, or email..." value="{{ query }}">
                 <button class="btn btn-primary px-5 fw-bold" type="submit">Search Records</button>
+                {% if query %}
+                <a href="/admin/student-list" class="btn btn-light px-4 d-flex align-items-center border-start">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
             </div>
         </form>
     </div>
@@ -36,14 +41,13 @@
     <table class="table table-hover align-middle mb-0">
         <thead>
             <tr>
-                <th class="ps-4">Student ID</th>
+                <th class="ps-4">ID</th>
                 <th>Student Name</th>
-                <th>Email Address</th>
-                <th>Contact Number</th>
+                <th>Resume</th>
                 <th>Branch</th>
-                <th>Registered On</th>
-                <th>Applications</th>
-                <th>Account Status</th>
+                <th>Registered</th>
+                <th>Apps</th>
+                <th>Status</th>
                 <th class="text-end pe-4">Action</th>
             </tr>
         </thead>
@@ -53,37 +57,46 @@
                 <td class="ps-4 text-muted fw-bold">#{{ s.id }}</td>
                 <td>
                     <div class="fw-bold">{{ s.name }}</div>
+                    <div class="text-muted small">{{ s.email }}</div>
                 </td>
-                <td>{{ s.email }}</td>
-                <td>{{ s.contact }}</td>
+                <td>
+                    {% if s.resume %}
+                    <button class="btn btn-sm btn-resume-preview"
+                        onclick="openResumeViewer('/static/uploads/resumes/{{ s.resume }}', '{{ s.name }}')"
+                        title="Quick View Resume">
+                        <i class="bi bi-eye me-1"></i> View
+                    </button>
+                    {% else %}
+                    <span class="text-muted small fst-italic">None</span>
+                    {% endif %}
+                </td>
                 <td>{{ s.branch }}</td>
-                <td>{{ s.created.strftime('%d %b %Y') }}</td>
-                <td>{{ s.applications|length }}</td>
+                <td class="small">{{ s.created.strftime('%d %b %Y') }}</td>
+                <td><span class="fw-bold">{{ s.applications|length }}</span></td>
                 <td>
                     {% if s.active %}
                     <span
-                        class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">Active</span>
+                        class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill small">Active</span>
                     {% else %}
-                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">
-                        Access Blocked</span>
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill small">Blocked</span>
                     {% endif %}
                 </td>
                 <td class="text-end pe-4">
                     <div class="d-flex justify-content-end gap-2">
-                        <a href="/admin/students/edit/{{ s.id }}" class="btn btn-sm btn-outline-dark">
-                            <i class="bi bi-pencil"></i> Edit
-                        </a>
                         {% if s.active %}
+                        <a href="/admin/students/edit/{{ s.id }}" class="btn btn-sm btn-outline-dark" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
                         <a href="/admin/students/blacklist/{{ s.id }}" class="btn btn-sm btn-outline-warning"
-                            onclick="return confirm('Disable this student account?')">
-                            <i class="bi bi-slash-circle"></i> Disable
+                            onclick="return confirm('Disable this student account?')" title="Disable">
+                            <i class="bi bi-slash-circle"></i>
                         </a>
                         {% else %}
                         <span class="badge bg-secondary px-3 py-2 ">Blocked</span>
                         {% endif %}
                         <a href="/admin/students/delete/{{ s.id }}" class="btn btn-sm btn-outline-danger"
-                            onclick="return confirm('WARNING: Are you sure you want to permanently delete this student and all their applications?')">
-                            <i class="bi bi-trash"></i> Delete
+                            onclick="return confirm('Permanently delete student?')" title="Delete">
+                            <i class="bi bi-trash"></i>
                         </a>
                     </div>
                 </td>
@@ -97,7 +110,6 @@
     <div class="card-body text-center py-5">
         {% if query %}
         <p class="h5 text-muted">No students found matching "<strong>{{ query }}</strong>".</p>
-        <p class="text-muted">Try searching with another name or student ID.</p>
         {% else %}
         <p class="h5 text-muted">No students registered yet.</p>
         {% endif %}
@@ -105,39 +117,122 @@
 </div>
 {% endif %}
 
+<!-- ===================== RESUME VIEWER MODAL ===================== -->
+<div id="resumeViewerOverlay" class="resume-overlay" onclick="closeResumeViewer()">
+    <div class="resume-sidebar" id="resumeSidebar" onclick="event.stopPropagation()">
+
+        <div class="resume-sidebar-header">
+            <div>
+                <div class="resume-label">RESUME PREVIEW</div>
+                <div class="resume-student-name" id="resumeStudentName">—</div>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <a id="resumeDownloadLink" href="#" target="_blank" class="btn-icon-action" title="Open in new tab">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+                <button class="btn-icon-action" onclick="closeResumeViewer()" title="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="resume-iframe-wrap">
+            <div class="resume-loading" id="resumeLoading">
+                <div class="spinner"></div>
+                <p>Loading resume…</p>
+            </div>
+            <iframe id="resumeIframe" src="" title="Resume Preview"
+                onload="document.getElementById('resumeLoading').style.display='none'"></iframe>
+        </div>
+    </div>
+</div>
+
 <style>
-    .bg-success-subtle {
-        background-color: #e8f5e9 !important;
+    .btn-resume-preview {
+        background: linear-gradient(135deg, hsl(25, 95%, 55%), hsl(15, 90%, 45%));
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
+        transition: transform 0.15s, box-shadow 0.15s;
     }
 
-    .bg-danger-subtle {
-        background-color: #ffebee !important;
-    }
+    .btn-resume-preview:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35); color: white; }
 
-    .text-success {
-        color: #2e7d32 !important;
+    .resume-overlay {
+        position: fixed; inset: 0; z-index: 9999;
+        background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
     }
+    .resume-overlay.active { opacity: 1; pointer-events: all; }
 
-    .text-danger {
-        color: #d32f2f !important;
+    .resume-sidebar {
+        position: fixed; top: 0; right: 0; width: min(680px, 95vw); height: 100vh;
+        background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border-left: 1px solid rgba(255, 255, 255, 0.6); box-shadow: -20px 0 60px rgba(0, 0, 0, 0.2);
+        transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex; flex-direction: column; overflow: hidden;
     }
+    .resume-overlay.active .resume-sidebar { transform: translateX(0); }
 
-    .border-success-subtle {
-        border-color: #c8e6c9 !important;
+    .resume-sidebar-header {
+        padding: 1.4rem 1.8rem; display: flex; align-items: center; justify-content: space-between;
+        background: linear-gradient(135deg, hsl(25, 95%, 55%), hsl(15, 90%, 45%)); color: white; flex-shrink: 0;
     }
+    .resume-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; margin-bottom: 3px; }
+    .resume-student-name { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.3px; }
 
-    .border-danger-subtle {
-        border-color: #ffcdd2 !important;
+    .btn-icon-action {
+        display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.35); color: white;
+        text-decoration: none; cursor: pointer; transition: background 0.2s, transform 0.15s;
     }
+    .btn-icon-action:hover { background: rgba(255, 255, 255, 0.35); transform: scale(1.1); color: white; }
 
-    .btn-primary:active {
-        background-color: #e96b00 !important;
-        border-color: #e96b00 !important;
-    }
+    .resume-iframe-wrap { flex: 1; position: relative; overflow: hidden; }
+    .resume-iframe-wrap iframe { width: 100%; height: 100%; border: none; }
+    .resume-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: white; z-index: 5; color: #64748b; font-size: 0.9rem; }
+    .spinner { width: 42px; height: 42px; border: 3px solid #f1f5f9; border-top-color: hsl(25, 95%, 55%); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .btn-primary:focus-visible {
-        box-shadow: 0 0 0 2px rgba(253, 126, 20, 0.35);
-    }
+    .bg-success-subtle { background-color: #e8f5e9 !important; }
+    .bg-danger-subtle  { background-color: #ffebee !important; }
+    .text-success      { color: #2e7d32 !important; }
+    .text-danger       { color: #d32f2f !important; }
+    .border-success-subtle { border-color: #c8e6c9 !important; }
+    .border-danger-subtle  { border-color: #ffcdd2 !important; }
 </style>
+
+<script>
+    function openResumeViewer(url, studentName) {
+        const overlay = document.getElementById('resumeViewerOverlay');
+        const iframe = document.getElementById('resumeIframe');
+        const nameEl = document.getElementById('resumeStudentName');
+        const dlLink = document.getElementById('resumeDownloadLink');
+        const loading = document.getElementById('resumeLoading');
+
+        nameEl.textContent = studentName;
+        dlLink.href = url;
+        loading.style.display = 'flex';
+        iframe.src = url;
+
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeResumeViewer() {
+        const overlay = document.getElementById('resumeViewerOverlay');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+        setTimeout(() => { document.getElementById('resumeIframe').src = ''; }, 400);
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeResumeViewer();
+    });
+</script>
 
 {% endblock %}

@@ -90,12 +90,15 @@ def create_job():
     
     company_id = session.get("company_id")
     curr_company = Company.query.get(company_id)
+    active_drives = curr_company.jobs
 
     # Only Verified companies can create jobs
     if curr_company.admin_approval != "Verified":
         flash("Your account is awaiting admin approval. You cannot post placement drives yet.", "warning")
         return redirect(url_for("company_workspace.company_home"))
-
+    if len(active_drives) != 0:
+        flash("You cannot create new drives when already existing")
+        return redirect(url_for("company_workspace.company_home"))
     if request.method == 'POST':
         title = request.form.get("title")
         about = request.form.get("about")
@@ -126,7 +129,9 @@ def edit_job(id):
     if not job or job.company_id != session.get("company_id"):
         flash("Unauthorized or Job not found", "danger")
         return redirect(url_for("company_workspace.company_home"))
-
+    if job.status=="Closed":
+        flash("Job is closed", "danger")
+        return redirect(url_for("company_workspace.job_list"))
     if request.method == 'POST':
         job.title = request.form.get("title")
         job.about = request.form.get("about")

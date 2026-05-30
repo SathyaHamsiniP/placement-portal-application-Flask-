@@ -86,6 +86,17 @@ def company_accept(id):
 
     return redirect(url_for("admin.companies_waiting"))
 
+@admin.route("/admin/companies/accept/all")
+def company_accept_all():
+    access = only_admin()
+    if access:
+        return access
+    
+    companies = Company.query.filter_by(admin_approval='Pending').all()
+    for c in companies:
+        c.admin_approval = 'Verified'
+    db.session.commit()
+    return redirect(url_for("admin.companies_waiting"))
 
 @admin.route('/admin/reject/company/<int:id>')
 def company_reject(id):
@@ -219,11 +230,18 @@ def list_jobs():
     if access:
         return access
 
-    data = Job.query.all()
+    query = request.args.get('q', '')
+    if query:
+        data = (Job.query.join(Company).filter(
+            Job.title.ilike(f'%{query}%') |
+            Company.name.ilike(f'%{query}%')
+        )).all()
+    else:
+        data = Job.query.all()
 
     return render_template(
         "admin/list_jobs.html",
-        jobs=data
+        jobs=data, query=query
     )
 
 

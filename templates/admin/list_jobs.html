@@ -6,123 +6,117 @@
 
 {% block content %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0">All Job Posts</h2>
-    <a href="/admin/panel" class="btn btn-outline-secondary btn-sm">Back to Panel</a>
+<div class="section-header">
+    <h2 class="section-title">Verified Job Postings</h2>
+    <!-- Redundant "Back to Panel" removed -->
 </div>
 
-{% if jobs %}
-<div class="card border-0 shadow-sm overflow-hidden">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="bg-light text-muted">
-                <tr>
-                    <th class="ps-4">Job ID</th>
-                    <th>Role</th>
-                    <th>Company Name</th>
-                    <th>Approval Status</th>
-                    <th>Job Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for job in jobs %}
-                <tr>
-                    <td class="ps-4 text-muted fw-bold">#{{ job.id }}</td>
-                    <td>
-                        <div class="fw-bold">{{ job.title }}</div>
-                    </td>
-                    <td>
-                        <span class="text-secondary small fw-bold">{{ job.company.name }}</span>
-                    </td>
-                    <td>
-                        {% if job.admin_approval == 'Verified' %}
-                        <span
-                            class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded small">Verified</span>
-                        {% elif job.admin_approval == 'Rejected' %}
-                        <span
-                            class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded small">Rejected</span>
-                        {% else %}
-                        <span
-                            class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 rounded small">Pending
-                            Review</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if job.admin_approval == 'Verified' %}
-                        {% if job.status == 'Accepting Applications' %}
-                        <span
-                            class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded small">Accepting
-                            Applications</span>
-                        {% else %}
-                        <span
-                            class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 rounded small">Closed</span>
-                        {% endif %}
-                        {% else %}
-                        <span class="text-muted">—</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<!-- Search Bar -->
+<div class="card border-0 shadow-sm mb-4 overflow-hidden">
+    <div class="card-body p-0">
+        <form method="GET" action="/admin/job-list">
+            <div class="input-group input-group-lg">
+                <span class="input-group-text border-0 bg-white ps-4"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" class="form-control border-0 ps-2"
+                    placeholder="Search by job title or company..." value="{{ query }}">
+                <button class="btn btn-primary px-5 fw-bold" type="submit">Search Jobs</button>
+                {% if query %}
+                <a href="/admin/job-list" class="btn btn-light px-4 d-flex align-items-center border-start">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
     </div>
+</div>
+
+{% if query %}
+<div class="mb-3">
+    <span class="badge bg-light text-dark p-2 border">
+        {{ jobs|length }} result(s) found for "<strong>{{ query }}</strong>"
+    </span>
+</div>
+{% endif %}
+
+{% if jobs %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light text-muted">
+            <tr>
+                <th class="ps-4">Job ID</th>
+                <th>Role</th>
+                <th>Company Name</th>
+                <th>Verification</th>
+                <th>Portal Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td class="ps-4 text-muted fw-bold">#{{ job.id }}</td>
+                <td>
+                    <div class="fw-bold">{{ job.title }}</div>
+                </td>
+                <td>
+                    <div class="fw-semibold text-dark">{{ job.company.name }}</div>
+                </td>
+                <td>
+                    {% if job.admin_approval == 'Verified' %}
+                    <span
+                        class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill small">Verified</span>
+                    {% elif job.admin_approval == 'Rejected' %}
+                    <span
+                        class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill small">Rejected</span>
+                    {% else %}
+                    <span
+                        class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill small">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if job.admin_approval == 'Verified' %}
+                    {% if job.status == 'Accepting Applications' %}
+                    <span
+                        class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill small">Live</span>
+                    {% else %}
+                    <span
+                        class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2 rounded-pill small">Closed</span>
+                    {% endif %}
+                    {% else %}
+                    <span class="text-muted italic small">Awaiting Verification</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 {% else %}
 <div class="card border-0 shadow-sm">
     <div class="card-body text-center py-5">
         <p class="h5 text-muted">No jobs posted yet.</p>
+        <p class="text-muted small">Collaborate with companies to start seeing listings here.</p>
     </div>
 </div>
 {% endif %}
 
 <style>
-    .bg-success-subtle {
-        background-color: #e8f5e9 !important;
-    }
+    .bg-success-subtle { background-color: #e8f5e9 !important; }
+    .bg-warning-subtle { background-color: #fff3e0 !important; }
+    .bg-danger-subtle  { background-color: #fee2e2 !important; }
+    .bg-primary-subtle { background-color: #eff6ff !important; }
+    .bg-secondary-subtle { background-color: #f1f5f9 !important; }
 
-    .bg-warning-subtle {
-        background-color: #fff3e0 !important;
-    }
+    .text-success { color: #2e7d32 !important; }
+    .text-warning { color: #ef6c00 !important; }
+    .text-danger  { color: #dc2626 !important; }
+    .text-primary { color: #2563eb !important; }
+    .text-secondary { color: #475569 !important; }
 
-    .bg-primary-subtle {
-        background-color: #e3f2fd !important;
-    }
-
-    .bg-secondary-subtle {
-        background-color: #f5f5f5 !important;
-    }
-
-    .text-success {
-        color: #2e7d32 !important;
-    }
-
-    .text-warning {
-        color: #ef6c00 !important;
-    }
-
-    .text-primary {
-        color: #1976d2 !important;
-    }
-
-    .text-secondary {
-        color: #616161 !important;
-    }
-
-    .border-success-subtle {
-        border-color: #c8e6c9 !important;
-    }
-
-    .border-warning-subtle {
-        border-color: #ffe0b2 !important;
-    }
-
-    .border-primary-subtle {
-        border-color: #bbdefb !important;
-    }
-
-    .border-secondary-subtle {
-        border-color: #e0e0e0 !important;
-    }
+    .border-success-subtle { border-color: #c8e6c9 !important; }
+    .border-warning-subtle { border-color: #ffe0b2 !important; }
+    .border-danger-subtle  { border-color: #fecaca !important; }
+    .border-primary-subtle { border-color: #bfdbfe !important; }
+    .border-secondary-subtle { border-color: #e2e8f0 !important; }
 </style>
 
 {% endblock %}

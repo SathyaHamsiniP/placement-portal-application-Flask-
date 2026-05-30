@@ -5,20 +5,22 @@
 {% block title %}Browse Jobs{% endblock %}
 
 {% block content %}
-<div class="mb-5">
-    <div class="row align-items-center">
-        <div class="col-md-6">
-            <h2 class="mb-1" style="border-left: 5px solid var(--accent-color); padding-left: 15px;">Explore Roles</h2>
-            <p class="text-muted small">Trusted opportunities for your career path.</p>
-        </div>
-        <div class="col-md-6">
-            <form action="{{ url_for('student_portal.show_jobs') }}" method="GET" class="d-flex gap-2">
-                <input type="text" name="q" class="form-control bg-white py-2 px-4 shadow-sm"
-                    style="border-radius: 30px; border: 1px solid rgba(0,0,0,0.05);"
-                    placeholder="Job, Company, or Skills..." value="{{ query }}">
-                <button type="submit" class="btn btn-primary px-5">Find</button>
-            </form>
-        </div>
+<div class="section-header">
+    <h2 class="section-title">Explore Career Roles</h2>
+    <p class="text-muted small mb-0">Discover opportunities that match your expertise.</p>
+</div>
+
+<!-- Modernized Search Bar -->
+<div class="card border-0 shadow-sm mb-5 overflow-hidden">
+    <div class="card-body p-0">
+        <form action="{{ url_for('student_portal.show_jobs') }}" method="GET">
+            <div class="input-group input-group-lg">
+                <span class="input-group-text border-0 bg-white ps-4"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" class="form-control border-0 ps-2"
+                    placeholder="Search by Job, Company, or Skills..." value="{{ query }}">
+                <button type="submit" class="btn btn-primary px-5 fw-bold">Find Openings</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -27,12 +29,10 @@
     <div class="bg-success text-white p-3 rounded-circle me-4">
         <i class="bi bi-patch-check-fill fs-3"></i>
     </div>
-
-    <!-- One student one placement on Day 30-->
     <div>
-        <h5 class="fw-bold mb-1">Congratulations! You've been Placed.</h5>
-        <p class="mb-0 text-success-emphasis small">Your recruitment journey is successful. New applications are now
-            disabled to honor your current commitment.</p>
+        <h5 class="fw-bold mb-1">Congratulations on your placement!</h5>
+        <p class="mb-0 text-success-emphasis small">You have successfully secured a role. New applications are currently
+            disabled.</p>
     </div>
 </div>
 {% endif %}
@@ -41,56 +41,55 @@
     {% if jobs %}
     {% for job in jobs %}
     <div class="col-md-6">
-        <div class="card border-0 h-100 job-card">
-            <div class="card-body p-4">
+        <div class="card border-0 h-100 job-card shadow-sm">
+            <div class="card-body p-4 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-start mb-4">
                     <div>
-                        <h5 class="fw-bold mb-1">{{ job.title }}</h5>
-                        <span class="small fw-bold uppercase" style="color: var(--accent-color);">{{ job.company.name
-                            }}</span>
+                        <h5 class="fw-800 mb-1">{{ job.title }}</h5>
+                        <span class="small fw-bold text-primary uppercase">{{ job.company.name }}</span>
                     </div>
                     <span class="badge rounded-pill bg-light text-dark border px-3 py-2 small fw-normal">
-                        {{ job.location }}
+                        <i class="bi bi-geo-alt me-1"></i>{{ job.location }}
                     </span>
                 </div>
 
-                <div class="mb-4">
-                    <div class="row g-2">
-                        <div class="col-6">
-                            <label class="small text-muted d-block mb-1 uppercase fw-bold"
-                                style="font-size: 0.65rem;">Salary</label>
-                            <div class="small fw-bold text-dark">{{ job.salary }}</div>
-                        </div>
-                        <div class="col-6">
-                            <label class="small text-muted d-block mb-1 uppercase fw-bold"
-                                style="font-size: 0.65rem;">Experience</label>
-                            <div class="small fw-bold text-dark">{{ job.experience or 'Fresh Graduate' }}</div>
-                        </div>
+                <div class="row g-4 mb-4">
+                    <div class="col-6">
+                        <label class="small text-muted d-block mb-1 uppercase fw-bold"
+                            style="font-size: 0.6rem;">Package (LPA)</label>
+                        <div class="small fw-bold text-dark">{{ job.salary }}</div>
+                    </div>
+                    <div class="col-6">
+                        <label class="small text-muted d-block mb-1 uppercase fw-bold"
+                            style="font-size: 0.6rem;">Eligibility</label>
+                        <div class="small fw-bold text-dark">{{ job.experience or 'Freshers Welcome' }}</div>
                     </div>
                 </div>
 
-                <div class="mb-4">
-                    <label class="small text-muted d-block mb-2 uppercase fw-bold" style="font-size: 0.65rem;">Preferred
+                <div class="mb-4 flex-grow-1">
+                    <label class="small text-muted d-block mb-2 uppercase fw-bold" style="font-size: 0.6rem;">Required
                         Stack</label>
                     <div class="d-flex flex-wrap gap-2">
                         {% for skill in (job.skills or "").split(',') %}
-                        <span style="font-size: 0.7rem;">{{ skill.strip() }}</span>
+                        <span class="badge bg-orange-subtle text-orange-dark border-0 px-2 py-1"
+                            style="font-size: 0.7rem;">{{ skill.strip() }}</span>
                         {% endfor %}
                     </div>
                 </div>
 
-                <div class="d-flex gap-2 mt-auto">
+                <div class="d-flex gap-2 mt-4">
                     <button class="btn btn-outline-dark btn-sm flex-grow-1 py-2" data-bs-toggle="modal"
-                        data-bs-target="#jobModal{{ job.id }}">Information</button>
+                        data-bs-target="#jobModal{{ job.id }}">View Details</button>
                     {% if job.id in applied_ids %}
-                    <button class="btn btn-dark btn-sm flex-grow-1 py-2 disabled" disabled>✔ Applied</button>
+                    <button class="btn btn-secondary btn-sm flex-grow-1 py-2 disabled" disabled><i
+                            class="bi bi-check2-circle me-1"></i>Applied</button>
                     {% elif is_placed %}
                     <button class="btn btn-success btn-sm flex-grow-1 py-2 disabled" disabled><i
-                            class="bi bi-lock-fill me-2"></i>Placed</button>
+                            class="bi bi-lock-fill me-1"></i>Locked</button>
                     {% else %}
                     <form action="{{ url_for('student_portal.submit_application', job_id=job.id) }}" method="POST"
-                        class="flex-grow-1">
-                        <button type="submit" class="btn btn-primary btn-sm w-100 py-2">Apply Now</button>
+                        class="flex-grow-1 mb-0">
+                        <button type="submit" class="btn btn-primary btn-sm w-100 py-2">Apply</button>
                     </form>
                     {% endif %}
                 </div>
@@ -98,51 +97,59 @@
         </div>
     </div>
 
-    <!-- Job Detail Modal (improvised from card) on Day 29-->
+    <!-- Job Detail Modal -->
     <div class="modal fade" id="jobModal{{ job.id }}" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content border-0 shadow-lg">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
                 <div class="modal-header border-0 p-4 pb-0">
-                    <h5 class="modal-title fw-bold h4">{{ job.title }}</h5>
+                    <div>
+                        <h4 class="modal-title fw-800">{{ job.title }}</h4>
+                        <p class="text-primary fw-bold mb-0">{{ job.company.name }}</p>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="mb-4">
-                        <h6 class="fw-bold" style="color: var(--accent-color);">{{ job.company.name }}</h6>
-                        <p class="text-muted small">Location: {{ job.location }} - Sector: {{ job.company.industry or
-                            'General' }}</p>
-                    </div>
-
-                    <div class="mb-4">
-                        <h6 class="fw-bold mb-2">Role Overview</h6>
-                        <div class="text-muted small" style="white-space: pre-wrap; line-height: 1.8;">{{ job.about or
-                            'No description provided.' }}</div>
+                        <h6 class="fw-bold small uppercase text-muted mb-2">Role Overview</h6>
+                        <div class="text-dark" style="white-space: pre-wrap; line-height: 1.6; font-size: 0.95rem;">{{
+                            job.about or 'No description provided.' }}</div>
                     </div>
 
                     <div class="row g-4 mb-2">
+                        <div class="col-md-6 text-center text-md-start">
+                            <h6 class="fw-bold small uppercase text-muted mb-3">Key Information</h6>
+                            <div class="bg-light p-3 rounded-4">
+                                <div class="mb-2"><span class="text-muted">Experience:</span> <span class="fw-bold">{{
+                                        job.experience or 'Fresh Graduate' }}</span></div>
+                                <div class="mb-2"><span class="text-muted">Salary:</span> <span class="fw-bold">{{
+                                        job.salary or 'Fixed' }}</span></div>
+                                <div><span class="text-muted">Location:</span> <span class="fw-bold">{{ job.location
+                                        }}</span></div>
+                            </div>
+                        </div>
                         <div class="col-md-6">
-                            <h6 class="fw-bold mb-3">Requirements</h6>
-                            <div class="bg-light p-3 rounded-4 small text-muted">
-                                <div class="mb-2"><strong>Experience:</strong> {{ job.experience or 'Fresh Graduate /
-                                    Entry Level' }}</div>
-                                <div class="mb-2"><strong>Salary:</strong> {{ job.salary or 'Fixed / Competitive' }}
-                                </div>
-                                <div><strong>Key Skills:</strong> {{ job.skills or 'General Skills' }}</div>
+                            <h6 class="fw-bold small uppercase text-muted mb-3">Target Skills</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for skill in (job.skills or "").split(',') %}
+                                <span class="badge bg-white text-dark border px-3 py-2 rounded-3">{{ skill.strip()
+                                    }}</span>
+                                {% endfor %}
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 p-4 pt-0">
-                    <button type="button" class="btn btn-link text-muted text-decoration-none"
+                    <button type="button" class="btn btn-outline-secondary px-4 me-auto"
                         data-bs-dismiss="modal">Close</button>
                     {% if job.id in applied_ids %}
-                    <button class="btn btn-dark px-5 disabled" disabled>Already Applied</button>
+                    <button class="btn btn-secondary px-5 disabled" disabled>Already Applied</button>
                     {% elif is_placed %}
-                    <button class="btn btn-success px-5 disabled" disabled><i class="bi bi-lock-fill me-2"></i>Placement
-                        Secured</button>
+                    <button class="btn btn-success px-5 disabled" disabled><i
+                            class="bi bi-lock-fill me-2"></i>Placed</button>
                     {% else %}
-                    <form action="{{ url_for('student_portal.submit_application', job_id=job.id) }}" method="POST">
-                        <button type="submit" class="btn btn-primary px-5">Apply for this Role</button>
+                    <form action="{{ url_for('student_portal.submit_application', job_id=job.id) }}" method="POST"
+                        class="mb-0">
+                        <button type="submit" class="btn btn-primary px-5 py-2 fw-bold">Submit Application</button>
                     </form>
                     {% endif %}
                 </div>
@@ -152,17 +159,15 @@
     {% endfor %}
     {% else %}
     <div class="col-12 text-center py-5">
-        <div class="text-muted">No records found matching your search criteria.</div>
+        <div class="text-muted py-5">
+            <i class="bi bi-inbox fs-1 mb-3 d-block opacity-25"></i>
+            No matching job roles found at the moment.
+        </div>
     </div>
     {% endif %}
 </div>
 {% endblock %}
-
 <style>
-    :root {
-        --accent-color: var(--primary-color);
-    }
-
     .btn-primary:active {
         background-color: #e96b00 !important;
         border-color: #e96b00 !important;

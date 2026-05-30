@@ -13,72 +13,103 @@
                     <h5 class="mb-0 fs-5">{{ student.name }}</h5>
                     <span class="text-muted small fw-bold uppercase">Overview | {{ student.branch }}</span>
                 </div>
-                <div class="d-flex gap-2">
-                    <a href="/student/show-jobs" class="btn btn-sm btn-primary">Find New Jobs</a>
-                </div>
             </div>
 
-            <!-- Rounded circle border for stats on day 20-->
+            <!-- Enhanced Stats Section -->
             <div class="row text-center mb-5 mt-4">
                 <div class="col-md-3 border-end">
-                    <div class="rounded-circle border border-5 border-primary p-3 mx-auto mb-3 d-flex align-items-center justify-content-center"
-                        style="width: 70px; height: 70px;">
+                    <div class="stat-circle border-primary">
                         <span class="h4 fw-bold mb-0">{{ analysis.applied }}</span>
                     </div>
-                    <p class="text-muted small uppercase fw-bold">Applied</p>
+                    <p class="text-muted small uppercase fw-bold mt-3">Applied</p>
                 </div>
                 <div class="col-md-3 border-end">
-                    <div class="rounded-circle border border-5 border-info p-3 mx-auto mb-3 d-flex align-items-center justify-content-center"
-                        style="width: 70px; height: 70px;">
+                    <div class="stat-circle border-info">
                         <span class="h4 fw-bold mb-0">{{ analysis.shortlisted }}</span>
                     </div>
-                    <p class="text-muted small uppercase fw-bold">Shortlisted</p>
+                    <p class="text-muted small uppercase fw-bold mt-3">Shortlisted</p>
                 </div>
                 <div class="col-md-3 border-end">
-                    <div class="rounded-circle border border-5 border-success p-3 mx-auto mb-3 d-flex align-items-center justify-content-center"
-                        style="width: 70px; height: 70px;">
+                    <div class="stat-circle border-success">
                         <span class="h4 fw-bold mb-0">{{ analysis.placed }}</span>
                     </div>
-                    <p class="text-muted small uppercase fw-bold">Placed</p>
+                    <p class="text-muted small uppercase fw-bold mt-3">Placed</p>
                 </div>
                 <div class="col-md-3">
-                    <div class="rounded-circle border border-5 border-warning p-3 mx-auto mb-3 d-flex align-items-center justify-content-center"
-                        style="width: 70px; height: 70px;">
+                    <div class="stat-circle border-warning">
                         <span class="h4 fw-bold mb-0">{{ analysis.pending }}</span>
                     </div>
-                    <p class="text-muted small uppercase fw-bold">Processing</p>
+                    <p class="text-muted small uppercase fw-bold mt-3">In Progress</p>
                 </div>
             </div>
 
-            <h6 class="text-muted small fw-bold uppercase mb-4 mt-2">Application Timeline</h6>
+            <h6 class="text-muted small fw-bold uppercase mb-4 mt-2">Active Applications</h6>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th class="border-0">Job Title</th>
-                            <th class="border-0">Company</th>
-                            <th class="border-0">Applied On</th>
-                            <th class="border-0 text-end">Current Status</th>
+                            <th class="border-0 ps-3">Role & Company</th>
+                            <th class="border-0">Applied</th>
+                            <th class="border-0 text-center">Recruitment Timeline</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% if applications %}
                         {% for app in applications %}
                         <tr>
-                            <td class="fw-medium">{{ app.job.title }}</td>
-                            <td class="text-muted">{{ app.job.company.name }}</td>
+                            <td class="ps-3 py-3">
+                                <div class="fw-bold text-dark">{{ app.job.title }}</div>
+                                <div class="text-muted small">{{ app.job.company.name }}</div>
+                            </td>
                             <td class="text-muted small">{{ app.applied.strftime('%d %b %Y') }}</td>
-                            <td class="text-end">
-                                <span
-                                    class="badge rounded-pill {% if app.status == 'Accepted' %}bg-success{% elif app.status == 'Rejected' %}bg-danger{% else %}bg-orange-light text-orange{% endif %}">
-                                    {{ app.status }}
-                                </span>
+                            <td class="py-3">
+                                <div class="timeline-container">
+                                    {% set status = app.status %}
+                                    {% if status == 'Rejected' %}
+                                    <div class="status-rejected">
+                                        <i class="bi bi-x-circle-fill me-2"></i> Application Rejected
+                                    </div>
+                                    {% else %}
+                                    <div class="timeline-steps">
+                                        <!-- Step 1: Applied -->
+                                        <div class="step active" title="Applied">
+                                            <div class="step-dot"></div>
+                                            <span class="step-label">Applied</span>
+                                        </div>
+                                        <!-- Step 2: Under Review -->
+                                        <div class="step {% if status in ['Review Pending', 'Shortlisted', 'Interviewed', 'Offered', 'Placed'] %}active{% endif %}"
+                                            title="Under Review">
+                                            <div class="step-line"></div>
+                                            <div class="step-dot"></div>
+                                            <span class="step-label">Review</span>
+                                        </div>
+                                        <!-- Step 3: Interviewing -->
+                                        <div class="step {% if status in ['Shortlisted', 'Interviewed', 'Offered', 'Placed'] %}active{% endif %}"
+                                            title="Shortlisted / Interviewing">
+                                            <div class="step-line"></div>
+                                            <div class="step-dot"></div>
+                                            <span class="step-label">Interview</span>
+                                        </div>
+                                        <!-- Step 4: Decision -->
+                                        <div class="step {% if status in ['Offered', 'Placed'] %}active{% endif %}"
+                                            title="Offered / Placed">
+                                            <div class="step-line"></div>
+                                            <div class="step-dot {% if status == 'Placed' %}placed-glow{% endif %}">
+                                            </div>
+                                            <span class="step-label">{% if status == 'Placed' %}Placed 🎉{% else
+                                                %}Decision{% endif %}</span>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
                             </td>
                         </tr>
                         {% endfor %}
                         {% else %}
                         <tr>
-                            <td colspan="4" class="text-center py-5 text-muted">Begin your journey by applying to jobs!
+                            <td colspan="3" class="text-center py-5">
+                                <div class="text-muted mb-3">No applications found.</div>
+                                <a href="/student/show-jobs" class="btn btn-sm btn-primary">Browse Available Jobs</a>
                             </td>
                         </tr>
                         {% endif %}
@@ -97,15 +128,15 @@
                 <div class="h5 fw-bold">{{ student.cgpa }} / 10.0</div>
             </div>
             <div class="mb-3">
-                <label class="small text-muted mb-1">Email ID</label>
-                <div class="small fw-semibold">{{ student.email }}</div>
+                <label class="small text-muted mb-1">Graduation Year</label>
+                <div class="small fw-semibold">{{ student.grad_year }}</div>
             </div>
             <div class="mb-3">
-                <label class="small text-muted mb-1">Key Skills</label>
-                <div class="d-flex flex-wrap gap-1 mt-1">
+                <label class="small text-muted mb-1">Key Expertise</label>
+                <div class="d-flex flex-wrap gap-2 mt-1">
                     {% if student.skills %}
                     {% for skill in student.skills.split(',') %}
-                    <span class="badge bg-light text-dark border">{{ skill.strip() }}</span>
+                    <span class="badge bg-light text-dark border-0 shadow-sm px-3 py-2">{{ skill.strip() }}</span>
                     {% endfor %}
                     {% else %}
                     <span class="text-muted italic small">No skills added yet</span>
@@ -114,23 +145,140 @@
             </div>
         </div>
 
-        <div class="card border-0 shadow-sm p-4" style="background-color: #f8fafc;">
-            <h5 class="mb-3 fs-6 uppercase tracking-wider text-muted font-monospace">Actions</h5>
+        <div class="card border-0 shadow-sm p-4 bg-white text-dark">
+            <h5 class="mb-3 fs-6 uppercase tracking-wider opacity-75">Quick Actions</h5>
             <div class="list-group list-group-flush bg-transparent">
                 <a href="/student/show-jobs"
-                    class="list-group-item list-group-item-action bg-transparent border-0 px-0 d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-briefcase me-2"></i> Browse New Openings</span>
-                    <i class="bi bi-chevron-right small"></i>
+                    class="list-group-item list-group-item-action bg-transparent border-0 px-0 d-flex justify-content-between align-items-center text-dark">
+                    <span><i class="bi bi-briefcase me-3 text-primary"></i> Explore New Jobs</span>
+                    <i class="bi bi-chevron-right small opacity-50"></i>
                 </a>
                 <a href="/student/profile/update"
-                    class="list-group-item list-group-item-action bg-transparent border-0 px-0 d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-gear me-2"></i>Edit Profile</span>
-                    <i class="bi bi-chevron-right small"></i>
+                    class="list-group-item list-group-item-action bg-transparent border-0 px-0 d-flex justify-content-between align-items-center text-dark">
+                    <span><i class="bi bi-person-gear me-3 text-primary"></i>Edit Profile</span>
+                    <i class="bi bi-chevron-right small opacity-50"></i>
                 </a>
             </div>
         </div>
     </div>
 </div>
 
+<!-- ===================== CUSTOM STYLES = : VISUAL TIMELINE ===================== -->
+<style>
+    .stat-circle {
+        width: 75px;
+        height: 75px;
+        border-radius: 50%;
+        border: 5px solid;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        background: white;
+    }
+
+    .stat-circle:hover {
+        transform: scale(1.15);
+    }
+
+    /* Timeline Styling */
+    .timeline-container {
+        min-width: 280px;
+        padding: 10px 0;
+    }
+
+    .timeline-steps {
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+
+    .step {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+    }
+
+    .step-dot {
+        width: 12px;
+        height: 12px;
+        background: #e2e8f0;
+        border-radius: 50%;
+        z-index: 2;
+        transition: all 0.4s ease;
+    }
+
+    .step-line {
+        position: absolute;
+        height: 2px;
+        background: #e2e8f0;
+        width: 100%;
+        top: 5px;
+        left: -50%;
+        z-index: 1;
+    }
+
+    .step:first-child .step-line {
+        display: none;
+    }
+
+    .step.active .step-dot {
+        background: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.2);
+    }
+
+    .step.active .step-line {
+        background: var(--primary-color);
+    }
+
+    .step-label {
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #94a3b8;
+        margin-top: 8px;
+        white-space: nowrap;
+        transition: color 0.3s;
+    }
+
+    .step.active .step-label {
+        color: var(--primary-color);
+    }
+
+    .placed-glow {
+        background: #10b981 !important;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.6) !important;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.3);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .status-rejected {
+        background: #fef2f2;
+        color: #dc2626;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #fee2e2;
+    }
+</style>
 
 {% endblock %}

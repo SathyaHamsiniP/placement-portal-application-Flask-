@@ -12,7 +12,7 @@
             {% if applications %}
             <p class="text-muted small">Tracking {{ applications|length }} applicants for your job portfolio.</p>
 
-            <!-- Code logiic improvement on Day 30-->
+            <!-- Code logic improvement on Day 30-->
             <p>Note: If you place a student in your company, they will not be visible in the
                 applications list for other companies.</p>
             {% else %}
@@ -63,10 +63,12 @@
                     <td class="text-end pe-4">
                         <div class="d-flex justify-content-end align-items-center gap-2">
                             {% if app.student.resume %}
-                            <a href="/static/uploads/resumes/{{ app.student.resume }}" target="_blank"
-                                class="btn btn-sm btn-outline-secondary px-3">
-                                <i class="bi bi-file-earmark-person"></i> Resume
-                            </a>
+                            <!-- Quick View Button — replaces plain download link -->
+                            <button class="btn btn-sm btn-resume-preview"
+                                onclick="openResumeViewer('/static/uploads/resumes/{{ app.student.resume }}', '{{ app.student.name }}')"
+                                title="Quick View Resume">
+                                <i class="bi bi-eye me-1"></i> Resume
+                            </button>
                             {% endif %}
                             <div class="dropdown">
                                 <button class="btn btn-sm btn-dark dropdown-toggle px-3" type="button"
@@ -115,25 +117,222 @@
     </div>
 </div>
 
+<!-- ===================== RESUME VIEWER MODAL ===================== -->
+<div id="resumeViewerOverlay" class="resume-overlay" onclick="closeResumeViewer()">
+    <div class="resume-sidebar" id="resumeSidebar" onclick="event.stopPropagation()">
+
+        <!-- Header -->
+        <div class="resume-sidebar-header">
+            <div>
+                <div class="resume-label">RESUME PREVIEW</div>
+                <div class="resume-student-name" id="resumeStudentName">—</div>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <a id="resumeDownloadLink" href="#" target="_blank" class="btn-icon-action" title="Open in new tab">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+                <button class="btn-icon-action" onclick="closeResumeViewer()" title="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- PDF Iframe -->
+        <div class="resume-iframe-wrap">
+            <div class="resume-loading" id="resumeLoading">
+                <div class="spinner"></div>
+                <p>Loading resume…</p>
+            </div>
+            <iframe id="resumeIframe" src="" title="Resume Preview"
+                onload="document.getElementById('resumeLoading').style.display='none'"></iframe>
+        </div>
+    </div>
+</div>
+
 <style>
-    .fw-800 {
+    .fw-800 { font-weight: 800; }
+
+    .bg-primary-subtle  { background-color: #eff6ff; }
+    .bg-success-subtle  { background-color: #dcfce7; }
+    .bg-danger-subtle   { background-color: #fee2e2; }
+    .table-success-subtle { background-color: #f0fdf4 !important; }
+
+    /* ---- Resume Quick-View Button ---- */
+    .btn-resume-preview {
+        background: linear-gradient(135deg, hsl(25, 95%, 55%), hsl(15, 90%, 45%));
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
+        transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-resume-preview:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35);
+        color: white;
+    }
+
+    /* ---- Overlay ---- */
+    .resume-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+    }
+
+    .resume-overlay.active {
+        opacity: 1;
+        pointer-events: all;
+    }
+
+    /* ---- Slide-in Sidebar ---- */
+    .resume-sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: min(680px, 95vw);
+        height: 100vh;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border-left: 1px solid rgba(255, 255, 255, 0.6);
+        box-shadow: -20px 0 60px rgba(0, 0, 0, 0.2);
+        transform: translateX(100%);
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .resume-overlay.active .resume-sidebar {
+        transform: translateX(0);
+    }
+
+    .resume-sidebar-header {
+        padding: 1.4rem 1.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, hsl(25, 95%, 55%), hsl(15, 90%, 45%));
+        color: white;
+        flex-shrink: 0;
+    }
+
+    .resume-label {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.85;
+        margin-bottom: 3px;
+    }
+
+    .resume-student-name {
+        font-size: 1.1rem;
         font-weight: 800;
+        letter-spacing: -0.3px;
     }
 
-    .bg-primary-subtle {
-        background-color: #eff6ff;
+    .btn-icon-action {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: white;
+        font-size: 1rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.15s;
     }
 
-    .bg-success-subtle {
-        background-color: #dcfce7;
+    .btn-icon-action:hover {
+        background: rgba(255, 255, 255, 0.35);
+        transform: scale(1.1);
+        color: white;
     }
 
-    .bg-danger-subtle {
-        background-color: #fee2e2;
+    .resume-iframe-wrap {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
     }
 
-    .table-success-subtle {
-        background-color: #f0fdf4 !important;
+    .resume-iframe-wrap iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .resume-loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        background: white;
+        z-index: 5;
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .spinner {
+        width: 42px;
+        height: 42px;
+        border: 3px solid #f1f5f9;
+        border-top-color: hsl(25, 95%, 55%);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
     }
 </style>
+
+<script>
+    function openResumeViewer(url, studentName) {
+        const overlay = document.getElementById('resumeViewerOverlay');
+        const iframe  = document.getElementById('resumeIframe');
+        const nameEl  = document.getElementById('resumeStudentName');
+        const dlLink  = document.getElementById('resumeDownloadLink');
+        const loading = document.getElementById('resumeLoading');
+
+        nameEl.textContent    = studentName;
+        dlLink.href           = url;
+        loading.style.display = 'flex';
+        iframe.src            = url;
+
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeResumeViewer() {
+        const overlay = document.getElementById('resumeViewerOverlay');
+        const iframe  = document.getElementById('resumeIframe');
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
+        setTimeout(() => { iframe.src = ''; }, 400);
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeResumeViewer();
+    });
+</script>
+
 {% endblock %}
